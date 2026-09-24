@@ -18,6 +18,7 @@ class Individual:
     cost_violation: float = 0.0
     accuracy_violation: float = 0.0
     runtime_violation: float = 0.0
+    template: Path = None
 
     def __init__(
         self,

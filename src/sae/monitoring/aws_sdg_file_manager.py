@@ -72,7 +72,9 @@ def write_pareto_front_to_csv(pareto_front: list[Individual]) -> Path:
     print("Pareto front saved to ", PARETO_FRONT_DIR)
 
 
-def generate_templates(measurable_candidates: list[Individual], generator_seed: int, evaluator_seed: int) -> None:
+def generate_templates(measurable_candidates: list[Individual], generator_seed: int, evaluator_seed: int) -> list[Individual]:
+    generated_candidates: list[Individual] = []
+
     for candidate in measurable_candidates:
         sample = AwsSdgConfigurationSet(
             num_inference_steps=candidate.config._num_inference_steps,
@@ -95,3 +97,8 @@ def generate_templates(measurable_candidates: list[Individual], generator_seed: 
         if not filename.exists():
             with filename.open("w") as f:
                 json.dump(template, f, indent=2, default=str)
+
+        candidate.template = filename
+        generated_candidates.append(candidate)
+
+    return generated_candidates

@@ -13,6 +13,7 @@ LHS_DATA_DIR = Path(__file__).resolve().parent.parent.parent / "data"
 MAX_CONSECUTIVE_NO_CANDIDATES = 100
 RMSE_REDUCTION = 0.15
 OFFLINE_EXECUTION = False
+AUTOMATIC_MEASUREMENT = True
 # Cross probability
 P_C = 1  # Gu et al. 2022, p. 2706 NP
 # Mutation probability

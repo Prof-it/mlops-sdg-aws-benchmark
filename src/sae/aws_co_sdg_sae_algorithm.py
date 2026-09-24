@@ -12,6 +12,7 @@ from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
 from sae.parameters import GENERATOR_SEED, EVALUATOR_SEED
 from sae.monitoring.aws_sdg_file_manager import write_candidates_to_csv, write_pareto_front_to_csv
 from sae.surrogate_models.aws_co_sdg_surrogate_models import AwsCoSdgSurrogateModel
+from sae.cloud_runner.aws_sdg_cloud_runner import AwsSdgCloudRunner
 
 
 class AwsCoSdgSaeAlgorithm(SaeAlgorithm[AwsCoSdgGenerationManager, AwsCoSdgSurrogateModel, AwsCoSdgConfigurationSet]):
@@ -21,8 +22,8 @@ class AwsCoSdgSaeAlgorithm(SaeAlgorithm[AwsCoSdgGenerationManager, AwsCoSdgSurro
         return AwsSdgConfigurationSet(**{k: v for k, v in row.to_dict().items() if k in AwsSdgConfigurationSet.get_dimensions().keys()})
 
     @override
-    def _generate_templates(self, measurable_candidates: list[Individual]):
-        generate_templates(measurable_candidates, generator_seed=GENERATOR_SEED, evaluator_seed=EVALUATOR_SEED)
+    def _generate_templates(self, measurable_candidates: list[Individual]) -> list[Individual]:
+        return generate_templates(measurable_candidates, generator_seed=GENERATOR_SEED, evaluator_seed=EVALUATOR_SEED)
 
     @override
     def _write_pareto_front_to_csv(self, pareto_front: list[Individual]) -> Path:
@@ -41,6 +42,9 @@ class AwsCoSdgSaeAlgorithm(SaeAlgorithm[AwsCoSdgGenerationManager, AwsCoSdgSurro
                    parent_sampler_seed: int) -> AwsCoSdgGenerationManager:
         return AwsCoSdgGenerationManager(crossover_seed=crossover_seed, mutation_seed=mutation_seed, ranking_seed=ranking_seed,
                                  parent_sampler_seed=parent_sampler_seed)
+
+    def cloud_runner(self) -> AwsSdgCloudRunner:
+        return AwsSdgCloudRunner()
 
     @override
     def configuration_set_cls(self) -> type[AwsCoSdgConfigurationSet]:

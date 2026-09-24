@@ -7,10 +7,11 @@ import sys
 from monitoring.run_logger import RunLogger
 from monitoring.chart_tracker import ChartTracker
 from generation_manager.generation_manager import GenerationManager, Individual
-from parameters import CHECKPOINT_DIR, RMSE_REDUCTION, MAX_CONSECUTIVE_NO_CANDIDATES, OFFLINE_EXECUTION
+from parameters import AUTOMATIC_MEASUREMENT, CHECKPOINT_DIR, RMSE_REDUCTION, MAX_CONSECUTIVE_NO_CANDIDATES, OFFLINE_EXECUTION
 from surrogate_models.surrogate_models import SurrogateModel
 sys.path.append(str(Path(__file__).resolve().parent))
 from entity.configuration_set import ConfigurationSet
+from cloud_runner.cloud_runner import CloudRunner
 
 
 class SaeAlgorithm[T: GenerationManager, U: SurrogateModel, D: ConfigurationSet]:
@@ -168,7 +169,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel, D: ConfigurationSet]
         raise NotImplementedError("Subclasses must implement _resume_configuration_set()")
 
     @abstractmethod
-    def _generate_templates(self, measurable_candidates: list[Individual]):
+    def _generate_templates(self, measurable_candidates: list[Individual]) -> list[Individual]:
         raise NotImplementedError("Subclasses must implement _generate_templates()")
 
     @abstractmethod
@@ -370,7 +371,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel, D: ConfigurationSet]
         for candidate in candidates:
             print(f"Candidate for real evaluation: predicted accuracy={candidate.accuracy:.4f}, predicted runtime={candidate.runtime:.2f}s, predicted cost=${candidate.cost:.4f}, cost violation={candidate.cost_violation:.4f}, accuracy violation={candidate.accuracy_violation:.4f}, runtime violation={candidate.runtime_violation:.4f}")
 
-        measurable_candidates = list(filter(lambda ind: ind.config.compute_feasibility(), candidates))
+        measurable_candidates: list[Individual] = list(filter(lambda ind: ind.config.compute_feasibility(), candidates))
 
         run_logger.log_generation_stats(fe, self.state["FE"], population, archive)
 
@@ -403,7 +404,18 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel, D: ConfigurationSet]
                     and ind.cost <= self.state["bar_C"]
                 ]
                 self._write_pareto_front_to_csv(filtered_pareto_front)
-                self._generate_templates(measurable_candidates)
+                measurable_candidates = self._generate_templates(measurable_candidates)
+
+                if AUTOMATIC_MEASUREMENT:
+                    # User prompt to confrm whether proceed with automatic measurament or pause the process and resume/perform it manually later
+                    proceed = input("Proceed with automatic measurement? (y/n): ").strip().lower()
+                    if proceed != "y":
+                        print("Pausing for manual measurement. Resume later.")
+                        return
+                    cloud_runner = self.cloud_runner()
+                    cloud_runner.run_experiments(measurable_candidates, candidates_file)
+                    self.resume(checkpoint_file, candidates_file)
+
                 return
             else:
                 self.resume(checkpoint_file, candidates_file)
@@ -461,6 +473,10 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel, D: ConfigurationSet]
     def generation_manager(self, crossover_seed: int, mutation_seed: int, ranking_seed: int,
                    parent_sampler_seed: int) -> T:
         raise NotImplementedError("Subclasses must implement generation_manager()")
+
+    @abstractmethod
+    def cloud_runner(self) -> CloudRunner[D]:
+        raise NotImplementedError("Subclasses must implement cloud_runner()")
 
     @abstractmethod
     def configuration_set_cls(self) -> type[D]:

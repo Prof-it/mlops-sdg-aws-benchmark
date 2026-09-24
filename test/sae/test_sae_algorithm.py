@@ -62,6 +62,7 @@ def test_start_initializes_state_from_lhs_file(monkeypatch):
 
 
 def test_start_is_deterministic(monkeypatch):
+    monkeypatch.setattr(sae_module, "AUTOMATIC_MEASUREMENT", False)
     monkeypatch.setattr(sae_module, "RunLogger", MagicMock)
     chart_tracker_mock = MagicMock()
     chart_tracker_mock.plot_all = MagicMock()
@@ -163,6 +164,7 @@ def test_resume_and_terminates(monkeypatch):
 
 
 def test_iteration_writes_candidates_when_offspring_dominate(monkeypatch):
+    monkeypatch.setattr(sae_module, "AUTOMATIC_MEASUREMENT", False)
     write_candidates_mock = MagicMock(return_value=Path("fake_candidates.csv"))
     write_pareto_mock = MagicMock()
     monkeypatch.setattr(aws_joint_sdg_sae_algorithm, "write_candidates_to_csv", write_candidates_mock)
