@@ -14,9 +14,8 @@ class CloudRunner[D: ConfigurationSet]:
         for candidate in candidates:
             print(f"Retrieved template path: {candidate.template}")
             print(f"Preparing execution on cloud...")
-            accuracy, runtime, cost = self._run_cloud_execution(candidate.template)
+            accuracy, runtime, cost = self._run_cloud_execution(candidate.template, candidate.config)
             print(f"Experiment results - Accuracy: {accuracy}, Runtime: {runtime}, Cost: {cost}")
-            # TODO: aggiornare il file dei candidati con i risultati dell'esperimento
             self._update_candidates_file(candidates_file, candidate, accuracy, runtime, cost)
 
     def _update_candidates_file(self, candidates_file: Path, candidate: Individual, accuracy: float, runtime: float, cost: float):
@@ -30,7 +29,7 @@ class CloudRunner[D: ConfigurationSet]:
         df.to_csv(candidates_file, index=False)
 
     @abstractmethod
-    def _run_cloud_execution(self, template_path: Path) -> tuple[float, float, float]:
+    def _run_cloud_execution(self, template_path: Path, config: D) -> tuple[float, float, float]:
         raise NotImplementedError("Subclasses must implement _run_cloud_execution()")
 
     @abstractmethod

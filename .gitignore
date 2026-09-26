@@ -1,5 +1,6 @@
 venv/
 .venv/
+.env
 data/**
 !data/coco_downloader.py
 logs/

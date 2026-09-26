@@ -55,7 +55,7 @@ class StubAwsCloudRunner(AwsSdgCloudRunner):
         self._results_by_template = results_by_template
 
     @override
-    def _run_cloud_execution(self, template_path):
+    def _run_cloud_execution(self, template_path, config):
         return self._results_by_template[template_path]
 
 
