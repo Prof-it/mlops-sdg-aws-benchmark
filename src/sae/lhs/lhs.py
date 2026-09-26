@@ -1,16 +1,10 @@
 from abc import abstractmethod
-from pathlib import Path
-
 import numpy as np
 import pandas as pd
 from scipy.stats import qmc
 from typing import List
-import sys
 
 from parameters import LHS_DATA_DIR
-
-sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
-
 from entity.configuration_set import ConfigurationSet
 
 

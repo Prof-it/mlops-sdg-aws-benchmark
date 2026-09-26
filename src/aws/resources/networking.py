@@ -1,8 +1,4 @@
-import sys
-from pathlib import Path
-
 from aws.constants import AZ_SUBNETS, STACK_NAME
-sys.path.append(str(Path(__file__).parent.parent.parent))
 from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
 from aws.resources.tags import get_cost_tags, get_iu_tags
 

@@ -6,7 +6,7 @@ from generation_manager.generation_manager import Individual
 from generation_manager.aws_co_sdg_generation_manager import AwsCoSdgGenerationManager
 from sae_algorithm import SaeAlgorithm
 from monitoring.aws_sdg_file_manager import generate_templates
-sys.path.append(str(Path(__file__).resolve().parent))
+
 from entity.aws_co_sdg_configuration_set import AwsCoSdgConfigurationSet
 from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
 from sae.parameters import GENERATOR_SEED, EVALUATOR_SEED

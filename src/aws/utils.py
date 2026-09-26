@@ -1,8 +1,3 @@
-import os as _os, sys as _sys
-_src = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..")
-if _src not in _sys.path:
-    _sys.path.insert(0, _src)
-
 import math
 from typing import Any
 from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet

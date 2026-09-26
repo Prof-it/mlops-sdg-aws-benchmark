@@ -3,13 +3,11 @@ import pickle
 from pathlib import Path
 import pandas as pd
 
-import sys
 from monitoring.run_logger import RunLogger
 from monitoring.chart_tracker import ChartTracker
 from generation_manager.generation_manager import GenerationManager, Individual
 from parameters import CHECKPOINT_DIR, RMSE_REDUCTION, MAX_CONSECUTIVE_NO_CANDIDATES, OFFLINE_EXECUTION
 from surrogate_models.surrogate_models import SurrogateModel
-sys.path.append(str(Path(__file__).resolve().parent))
 from entity.configuration_set import ConfigurationSet
 
 

@@ -1,9 +1,6 @@
 import logging
 from datetime import datetime
-from pathlib import Path
 
-import sys
-sys.path.append(str(Path(__file__).resolve().parent))
 from sae.generation_manager.generation_manager import Individual
 from parameters import LOGS_DIR
 

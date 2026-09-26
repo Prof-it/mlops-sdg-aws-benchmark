@@ -1,9 +1,6 @@
-import sys
 from pathlib import Path
 import pandas as pd
 import matplotlib.pyplot as plt
-
-sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 
 def load_pareto_front_from_csv(csv_path: Path | str) -> pd.DataFrame:

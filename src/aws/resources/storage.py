@@ -1,9 +1,5 @@
 import math
-import sys, os
-from pathlib import Path
 
-
-sys.path.append(str(Path(__file__).parent.parent.parent))
 from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
 from aws.utils import EBS_IOPS_COST_PER_IOPS_MONTH
 from aws.resources.tags import get_cost_tags, get_iu_tags

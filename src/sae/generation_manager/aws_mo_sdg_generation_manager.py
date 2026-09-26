@@ -1,8 +1,4 @@
-import sys
-from pathlib import Path
 from typing import override
-
-sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 from sae.generation_manager.generation_manager import GenerationManager
 from entity.aws_mo_sdg_configuration_set import AwsMoSdgConfigurationSet

@@ -1,13 +1,12 @@
 from pathlib import Path
 from typing import override
 import pandas as pd
-import sys
 from generation_manager.generation_manager import Individual
 from generation_manager.aws_joint_sdg_generation_manager import AwsJointSdgGenerationManager
 from surrogate_models.aws_joint_sdg_surrogate_models import AwsJointSdgSurrogateModel
 from sae_algorithm import SaeAlgorithm
 from monitoring.aws_sdg_file_manager import generate_templates
-sys.path.append(str(Path(__file__).resolve().parent))
+
 from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
 from sae.parameters import GENERATOR_SEED, EVALUATOR_SEED
 from sae.monitoring.aws_sdg_file_manager import write_candidates_to_csv, write_pareto_front_to_csv

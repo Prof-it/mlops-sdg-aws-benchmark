@@ -1,10 +1,8 @@
 
-import sys
 from pathlib import Path
 import json
 import pandas as pd
 
-sys.path.append(str(Path(__file__).resolve().parent))
 from sae.generation_manager.generation_manager import Individual
 from parameters import CANDIDATES_DATA_DIR, PARETO_FRONT_DIR
 from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet

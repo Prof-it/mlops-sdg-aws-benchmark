@@ -1,11 +1,7 @@
-from pathlib import Path
 from typing import override
-
-import sys
 
 from .lhs import Lhs
 
-sys.path.append(str(Path(__file__).resolve().parent.parent))
 from entity.aws_co_sdg_configuration_set import AwsCoSdgConfigurationSet
 from sae.parameters import PRACTITIONER_DEFAULTS_MODEL
 

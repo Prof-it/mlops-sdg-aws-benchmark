@@ -1,9 +1,4 @@
-from pathlib import Path
-import sys
-
 from . import plot_results
-
-sys.path.append(str(Path(__file__).resolve().parent))
 from parameters import PLOT_DIR
 from entity.configuration_set import ConfigurationSet
 
