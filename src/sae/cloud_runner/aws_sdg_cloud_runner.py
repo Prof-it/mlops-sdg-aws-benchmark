@@ -44,7 +44,7 @@ class AwsSdgCloudRunner(CloudRunner[AwsSdgConfigurationSet]):
         cfn.create_stack(
             StackName=stack_name,
             TemplateURL=template_url,
-            #         Capabilities=["CAPABILITY_NAMED_IAM", "CAPABILITY_AUTO_EXPAND"],
+            Capabilities=["CAPABILITY_NAMED_IAM", "CAPABILITY_AUTO_EXPAND"],
             OnFailure="ROLLBACK",
         )
 

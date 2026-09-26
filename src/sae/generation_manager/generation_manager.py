@@ -1,6 +1,7 @@
 from abc import abstractmethod
 import math
 import random
+from pathlib import Path
 
 from entity.configuration_set import ConfigurationSet
 from sae.parameters import P_C, P_M
