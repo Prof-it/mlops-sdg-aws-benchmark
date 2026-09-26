@@ -1,10 +1,7 @@
 from abc import abstractmethod
 import math
-from pathlib import Path
 import random
 
-import sys
-sys.path.append(str(Path(__file__).resolve().parent.parent))
 from entity.configuration_set import ConfigurationSet
 from sae.parameters import P_C, P_M
 

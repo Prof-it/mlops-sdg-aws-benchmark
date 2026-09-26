@@ -1,10 +1,7 @@
-import math
-import sys, os
 from pathlib import Path
 from typing import Any
 
 _LAMBDA_SRC_DIR = Path(__file__).parent.parent / "lambda_src"
-sys.path.append(str(Path(__file__).parent.parent.parent))
 from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
 from aws.constants import ROOT_VOLUME_SIZE, STACK_NAME
 from aws.resources.tags import get_cost_tags, get_iu_tags

@@ -1,11 +1,7 @@
 import json
 from typing import Any
-
-import sys, os
-
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-
 from pathlib import Path
+
 from aws.utils import compute_parallelism
 from aws.constants import EVALUATOR_IMAGE_REPO, EVALUATOR_IMAGE_VERSION, GENERATOR_IMAGE_REPO, GENERATOR_IMAGE_VERSION, RESULTS_BUCKET_NAME, STACK_NAME
 from aws.resources.networking import config_to_network

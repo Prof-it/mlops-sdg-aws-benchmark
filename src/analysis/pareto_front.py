@@ -1,10 +1,6 @@
-"""Extract Pareto front from evaluated candidates."""
-
-import sys
 from pathlib import Path
 import pandas as pd
 
-sys.path.append(str(Path(__file__).resolve().parent.parent))
 from sae.generation_manager.generation_manager import Individual, GenerationManager
 from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
 

@@ -1,9 +1,6 @@
-from pathlib import Path
 from typing import override
 from .surrogate_models import SurrogateModel
 
-import sys
-sys.path.append(str(Path(__file__).resolve().parent))
 from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
 
 

@@ -1,10 +1,4 @@
-"""
-Step Function State Machine Definition
-"""
 from typing import Any
-
-import sys, os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
 

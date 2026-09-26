@@ -1,8 +1,5 @@
-import sys
-from pathlib import Path
 from typing import Any
 
-sys.path.append(str(Path(__file__).parent.parent.parent))
 from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
 from aws.constants import STACK_NAME
 from aws.resources.tags import get_cost_tags, get_iu_tags

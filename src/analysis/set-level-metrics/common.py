@@ -8,8 +8,7 @@ WORST_COST     = 9.3070
 import numpy as np
 from pathlib import Path
 import pandas as pd
-import sys
-sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
+
 from sae.generation_manager.generation_manager import Individual
 
 RESULTS_PATH = Path(__file__).parent.parent.parent.parent / "results"

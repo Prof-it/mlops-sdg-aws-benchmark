@@ -1,11 +1,6 @@
-from pathlib import Path
 from typing import override
 
-import sys
-
 from .lhs import Lhs
-
-sys.path.append(str(Path(__file__).resolve().parent.parent))
 from entity.aws_mo_sdg_configuration_set import AwsMoSdgConfigurationSet
 from sae.parameters import PRACTITIONER_DEFAULTS_CLOUD
 

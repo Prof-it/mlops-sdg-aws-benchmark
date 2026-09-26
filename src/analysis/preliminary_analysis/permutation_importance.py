@@ -1,8 +1,5 @@
-"""Permutation importance analysis for the three SAE objectives using Random Forests."""
 from pathlib import Path
 import argparse
-import sys
-
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -11,8 +8,6 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.inspection import permutation_importance
 from sklearn.model_selection import train_test_split
 from preliminary_aws_sdg_configuration_set import PreliminaryAwsSdgConfigurationSet
-
-sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
 
 from sae.generation_manager.generation_manager import Individual
 

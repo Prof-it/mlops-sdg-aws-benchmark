@@ -1,10 +1,7 @@
-from pathlib import Path
 import numpy as np
 from abc import abstractmethod
 from sklearn.ensemble import RandomForestRegressor
 
-import sys
-sys.path.append(str(Path(__file__).resolve().parent))
 from entity.configuration_set import ConfigurationSet
 from sae.generation_manager.generation_manager import Individual
 

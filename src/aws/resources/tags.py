@@ -1,7 +1,3 @@
-from pathlib import Path
-import sys
-
-sys.path.append(str(Path(__file__).parent.parent))
 from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
 
 

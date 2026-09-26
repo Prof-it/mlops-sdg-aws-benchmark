@@ -1,11 +1,8 @@
 import random
-import sys
 from pathlib import Path
 from typing import Callable
 
 import pandas as pd
-
-sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
 
 from sae.generation_manager.generation_manager import Individual
 from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
