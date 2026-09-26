@@ -78,10 +78,6 @@ class AwsSdgCloudRunner(CloudRunner[AwsSdgConfigurationSet]):
             ),
             None,
         )
-        if state_machine_arn is None:
-            raise RuntimeError(
-                f"Stack '{stack_name}' completed without a StateMachineArn output"
-            )
         return stack_name, state_machine_arn, template_key
 
     def __create_step_function_execution(self, state_machine_arn: str) -> str:

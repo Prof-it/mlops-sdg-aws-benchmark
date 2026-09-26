@@ -118,6 +118,22 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel, D: ConfigurationSet]
         ]
         return candidates
 
+    def __automatic_cloud_run(self, measurable_candidates, candidates_file):
+        proceed = input("Proceed with automatic measurement? (y/n): ").strip().lower()
+        if proceed != "y":
+            print("Pausing for manual measurement. Resume later.")
+            return False
+        cloud_runner = self.cloud_runner()
+
+        try:
+            cloud_runner.run_experiments(measurable_candidates, candidates_file)
+            return True
+        except RuntimeError as e:
+            print(f"An error occurred during automatic measurement: {e}")
+            # messaggio deve rispondere che la misurazione è da eseguire manualmente, oppure va verificato l’errore e rilanciata l’ultima generazione partendo da checkpoint/ file candidate precedenti a quello generato
+            print("Automatic measurement failed. Please perform the measurement manually or check the error and resume from the previous checkpoint.")
+            return False
+
     def _save_checkpoint(self) -> Path:
         CHECKPOINT_DIR.mkdir(parents=True, exist_ok=True)
         path = CHECKPOINT_DIR / f"checkpoint_fe{self.state['fe']}_gen{self.state['generation']}.pkl"
@@ -405,14 +421,9 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel, D: ConfigurationSet]
                 measurable_candidates = self._generate_templates(measurable_candidates)
 
                 if AUTOMATIC_MEASUREMENT:
-                    # User prompt to confrm whether proceed with automatic measurament or pause the process and resume/perform it manually later
-                    proceed = input("Proceed with automatic measurement? (y/n): ").strip().lower()
-                    if proceed != "y":
-                        print("Pausing for manual measurement. Resume later.")
-                        return
-                    cloud_runner = self.cloud_runner()
-                    cloud_runner.run_experiments(measurable_candidates, candidates_file)
-                    self.resume(checkpoint_file, candidates_file)
+                    succeeded = self.__automatic_cloud_run(measurable_candidates, candidates_file)
+                    if succeeded is True:
+                        self.resume(checkpoint_file, candidates_file)
 
                 return
             else:
