@@ -9,7 +9,7 @@ from generation_manager.generation_manager import GenerationManager, Individual
 from parameters import AUTOMATIC_MEASUREMENT, CHECKPOINT_DIR, RMSE_REDUCTION, MAX_CONSECUTIVE_NO_CANDIDATES, OFFLINE_EXECUTION
 from surrogate_models.surrogate_models import SurrogateModel
 from entity.configuration_set import ConfigurationSet
-from cloud_runner.cloud_runner import CloudRunner
+from cloud_runner.cloud_runner import CloudExecutionError, CloudRunner
 
 
 class SaeAlgorithm[T: GenerationManager, U: SurrogateModel, D: ConfigurationSet]:
@@ -128,9 +128,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel, D: ConfigurationSet]
         try:
             cloud_runner.run_experiments(measurable_candidates, candidates_file)
             return True
-        except RuntimeError as e:
-            print(f"An error occurred during automatic measurement: {e}")
-            # messaggio deve rispondere che la misurazione è da eseguire manualmente, oppure va verificato l’errore e rilanciata l’ultima generazione partendo da checkpoint/ file candidate precedenti a quello generato
+        except CloudExecutionError:
             print("Automatic measurement failed. Please perform the measurement manually or check the error and resume from the previous checkpoint.")
             return False
 

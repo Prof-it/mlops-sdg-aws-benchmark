@@ -8,6 +8,7 @@ import sae_algorithm as sae_module
 import aws_joint_sdg_sae_algorithm
 from sae_algorithm import SaeAlgorithm
 from aws_joint_sdg_sae_algorithm import AwsJointSdgSaeAlgorithm
+from cloud_runner.cloud_runner import CloudExecutionError
 from generation_manager.generation_manager import GenerationManager, Individual
 from generation_manager.aws_co_sdg_generation_manager import AwsCoSdgGenerationManager
 from generation_manager.aws_mo_sdg_generation_manager import AwsMoSdgGenerationManager
@@ -35,6 +36,43 @@ def existing_population() -> list[Individual]:
 _LHS_CSV_FIXTURE = Path(__file__).resolve().parent / "fixtures" / "lhs_samples_small.csv"
 _CANDIDATES_CSV_1 = Path(__file__).resolve().parent / "fixtures" / "candidates_evaluated_1.csv"
 _CANDIDATES_CSV_2 = Path(__file__).resolve().parent / "fixtures" / "candidates_evaluated_2.csv"
+
+
+@pytest.mark.parametrize(
+    "user_input, expected_result",
+    [
+        ("y", True),
+        ("n", False),
+    ],
+)
+def test_automatic_cloud_run_returns_on_user_inputs(monkeypatch, user_input, expected_result):
+    algo = TestSaeAlgorithm(state={})
+    runner = MagicMock()
+    monkeypatch.setattr(algo, "cloud_runner", lambda: runner)
+    monkeypatch.setattr("builtins.input", lambda _: user_input)
+
+    assert algo._SaeAlgorithm__automatic_cloud_run([], Path("candidates.csv")) is expected_result
+
+
+@pytest.mark.parametrize(
+    "error, should_be_caught",
+    [
+        (CloudExecutionError("cloud failed"), True),
+        (RuntimeError("unexpected bug"), False),
+    ],
+)
+def test_automatic_cloud_run_only_handles_cloud_execution_errors(monkeypatch, error, should_be_caught):
+    algo = TestSaeAlgorithm(state={})
+    runner = MagicMock()
+    runner.run_experiments.side_effect = error
+    monkeypatch.setattr(algo, "cloud_runner", lambda: runner)
+    monkeypatch.setattr("builtins.input", lambda _: "y")
+
+    if should_be_caught:
+        assert algo._SaeAlgorithm__automatic_cloud_run([], Path("candidates.csv")) is False
+    else:
+        with pytest.raises(RuntimeError, match="unexpected bug"):
+            algo._SaeAlgorithm__automatic_cloud_run([], Path("candidates.csv"))
 
 
 def test_start_initializes_state_from_lhs_file(monkeypatch):

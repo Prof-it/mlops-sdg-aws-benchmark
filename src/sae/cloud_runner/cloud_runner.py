@@ -8,6 +8,10 @@ from entity.configuration_set import ConfigurationSet
 from sae.generation_manager.generation_manager import Individual
 
 
+class CloudExecutionError(RuntimeError):
+    """An expected failure while executing an experiment on a cloud provider."""
+
+
 class CloudRunner[D: ConfigurationSet]:
 
     def run_experiments(self, candidates: list[Individual], candidates_file: Path):

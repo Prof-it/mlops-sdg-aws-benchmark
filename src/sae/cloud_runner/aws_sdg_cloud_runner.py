@@ -4,13 +4,13 @@ from typing import override
 import uuid
 import pandas as pd
 import boto3
-from botocore.exceptions import WaiterError
+from botocore.exceptions import BotoCoreError, WaiterError
 from pathlib import Path
 
 from aws.constants import RESULTS_BUCKET_NAME, STACK_NAME
 from entity.aws_co_sdg_configuration_set import AwsSdgConfigurationSet
 from entity.configuration_set import ConfigurationSet
-from sae.cloud_runner.cloud_runner import CloudRunner
+from cloud_runner.cloud_runner import CloudExecutionError, CloudRunner
 
 
 class AwsSdgCloudRunner(CloudRunner[AwsSdgConfigurationSet]):
@@ -30,7 +30,7 @@ class AwsSdgCloudRunner(CloudRunner[AwsSdgConfigurationSet]):
                 tuple[str, str, str]: The stack name, state machine ARN, and uploaded template S3 key.
 
             Raises:
-                RuntimeError: If the stack creation fails or times out.
+                CloudExecutionError: If the stack creation fails or times out.
         """
         cfn = boto3.client("cloudformation")
         s3 = boto3.client("s3")
@@ -63,7 +63,7 @@ class AwsSdgCloudRunner(CloudRunner[AwsSdgConfigurationSet]):
             stack = stacks[0] if stacks else {}
             status = stack.get("StackStatus", "unknown status")
             reason = stack.get("StackStatusReason", str(error))
-            raise RuntimeError(
+            raise CloudExecutionError(
                 f"Stack '{stack_name}' creation did not complete; "
                 f"status {status}: {reason}"
             ) from error
@@ -93,7 +93,7 @@ class AwsSdgCloudRunner(CloudRunner[AwsSdgConfigurationSet]):
 
         while True:
             if time.monotonic() > deadline:
-                raise RuntimeError(
+                raise CloudExecutionError(
                     f"Step Functions execution '{execution_arn}' exceeded "
                     f"{self.sfn_timeout_interval}s timeout"
                 )
@@ -106,7 +106,7 @@ class AwsSdgCloudRunner(CloudRunner[AwsSdgConfigurationSet]):
             if status in {"FAILED", "TIMED_OUT", "ABORTED"}:
                 error = response.get("error", "unknown error")
                 cause = response.get("cause", "unknown cause")
-                raise RuntimeError(
+                raise CloudExecutionError(
                     f"Step Functions execution '{execution_arn}' failed with "
                     f"status {status}: {error}: {cause}"
                 )
@@ -141,28 +141,30 @@ class AwsSdgCloudRunner(CloudRunner[AwsSdgConfigurationSet]):
 
     @override
     def _run_cloud_execution(self, template_path: Path, config: ConfigurationSet) -> tuple[float, float, float]:
-        # Stack creation
-        print("Stack creation started...")
-        stack_name, state_machine_arn, template_key = self.__create_stack(template_path)
-        print(f"Stack created with name: {stack_name}, template key: {template_key}")
+        try:
+            print("Stack creation started...")
+            stack_name, state_machine_arn, template_key = self.__create_stack(template_path)
+            print(f"Stack created with name: {stack_name}, template key: {template_key}")
 
-        print("Starting Step Function execution...")
-        execution_arn = self.__create_step_function_execution(state_machine_arn)
-        print(f"Step Function execution ARN: {execution_arn}")
+            print("Starting Step Function execution...")
+            execution_arn = self.__create_step_function_execution(state_machine_arn)
+            print(f"Step Function execution ARN: {execution_arn}")
 
-        print("Waiting for Step Function execution to complete...")
-        self.__wait_for_step_function_execution(execution_arn)
-        print("Step Function execution completed.")
+            print("Waiting for Step Function execution to complete...")
+            self.__wait_for_step_function_execution(execution_arn)
+            print("Step Function execution completed.")
 
-        print("Reading results from S3 bucket...")
-        accuracy, runtime, cost = self.__read_bucket_results(config.encode())
-        print(f"Results obtained - Accuracy: {accuracy}, Runtime: {runtime}, Cost: {cost}")
+            print("Reading results from S3 bucket...")
+            accuracy, runtime, cost = self.__read_bucket_results(config.encode())
+            print(f"Results obtained - Accuracy: {accuracy}, Runtime: {runtime}, Cost: {cost}")
 
-        print("Deleting CloudFormation stack and S3 template object...")
-        self.__delete_stack(stack_name, template_key)
-        print("CloudFormation stack and S3 template object deleted.")
+            print("Deleting CloudFormation stack and S3 template object...")
+            self.__delete_stack(stack_name, template_key)
+            print("CloudFormation stack and S3 template object deleted.")
 
-        return accuracy, runtime, cost
+            return accuracy, runtime, cost
+        except BotoCoreError as error:
+            raise CloudExecutionError(f"AWS cloud execution failed: {error}") from error
 
     @override
     def _match_candidate_by_configuration(self, config: AwsSdgConfigurationSet, df: pd.DataFrame):

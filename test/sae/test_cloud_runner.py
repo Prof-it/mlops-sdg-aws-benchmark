@@ -2,8 +2,9 @@ from pathlib import Path
 from typing import override
 import pandas as pd
 import pytest
+from botocore.exceptions import BotoCoreError
 
-from cloud_runner.cloud_runner import CloudRunner
+from cloud_runner.cloud_runner import CloudExecutionError, CloudRunner
 from cloud_runner.aws_sdg_cloud_runner import AwsSdgCloudRunner
 from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
 from generation_manager.generation_manager import Individual
@@ -125,3 +126,15 @@ class TestRunExperiments:
         df = pd.read_csv(candidates_file).set_index("num_inference_steps")
         assert tuple(df.loc[10, ["accuracy", "runtime", "cost"]]) == (0.3, 100.0, 1.0)
         assert tuple(df.loc[25, ["accuracy", "runtime", "cost"]]) == (0.4, 200.0, 2.0)
+
+
+def test_aws_botocore_errors_are_wrapped_as_cloud_execution_errors(monkeypatch):
+    def fail_client_creation(service_name):
+        raise BotoCoreError()
+
+    monkeypatch.setattr("cloud_runner.aws_sdg_cloud_runner.boto3.client", fail_client_creation)
+
+    with pytest.raises(CloudExecutionError) as error:
+        AwsSdgCloudRunner()._run_cloud_execution(Path("template.json"), _config())
+
+    assert isinstance(error.value.__cause__, BotoCoreError)
