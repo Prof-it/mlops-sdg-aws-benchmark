@@ -43,3 +43,4 @@ results/R2_95/**
 docs/**.bkp
 docs/**.dtmp
 .coverage
+.vscode/
