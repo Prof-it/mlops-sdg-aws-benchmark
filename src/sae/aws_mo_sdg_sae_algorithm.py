@@ -14,7 +14,7 @@ from sae.parameters import GENERATOR_SEED, EVALUATOR_SEED
 from sae.monitoring.aws_sdg_file_manager import write_candidates_to_csv, write_pareto_front_to_csv
 
 
-class AwsMoSdgSaeAlgorithm(SaeAlgorithm[AwsMoSdgGenerationManager, AwsMoSdgSurrogateModel, AwsMoSdgConfigurationSet]):
+class AwsMoSdgSaeAlgorithm(SaeAlgorithm[AwsMoSdgConfigurationSet, AwsMoSdgSurrogateModel]):
 
     @override
     def _resume_configuration_set(self, row: pd.Series) -> AwsSdgConfigurationSet:

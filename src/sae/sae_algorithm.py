@@ -12,7 +12,7 @@ from entity.configuration_set import ConfigurationSet
 from cloud_runner.cloud_runner import CloudExecutionError, CloudRunner
 
 
-class SaeAlgorithm[T: GenerationManager, U: SurrogateModel, D: ConfigurationSet]:
+class SaeAlgorithm[T: ConfigurationSet, U: SurrogateModel]:
 
     def __init__(self, state: dict = {}) -> None:
         self.state = state
@@ -177,7 +177,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel, D: ConfigurationSet]
         self._write_pareto_front_to_csv(filtered_pareto_front)
 
     @abstractmethod
-    def _resume_configuration_set(self, row: pd.Series) -> D:
+    def _resume_configuration_set(self, row: pd.Series) -> T:
         raise NotImplementedError("Subclasses must implement _resume_configuration_set()")
 
     @abstractmethod
@@ -220,7 +220,7 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel, D: ConfigurationSet]
         # Algorithm 1 - 6: POP=InitializePOPs(P)
         population: list[Individual] = []
         for _, row in lhs_samples.iterrows():
-            config: D = self._resume_configuration_set(row)
+            config: T = self._resume_configuration_set(row)
             ind = Individual(config=config, accuracy=row['accuracy'], runtime=row['runtime'], cost=row['cost'])
             if config.compute_feasibility():
                 population.append(ind)
@@ -478,15 +478,15 @@ class SaeAlgorithm[T: GenerationManager, U: SurrogateModel, D: ConfigurationSet]
 
     @abstractmethod
     def generation_manager(self, crossover_seed: int, mutation_seed: int, ranking_seed: int,
-                   parent_sampler_seed: int) -> T:
+                   parent_sampler_seed: int) -> GenerationManager[T]:
         raise NotImplementedError("Subclasses must implement generation_manager()")
 
     @abstractmethod
-    def cloud_runner(self) -> CloudRunner[D]:
+    def cloud_runner(self) -> CloudRunner[T]:
         raise NotImplementedError("Subclasses must implement cloud_runner()")
 
     @abstractmethod
-    def configuration_set_cls(self) -> type[D]:
+    def configuration_set_cls(self) -> type[T]:
         raise NotImplementedError("Subclasses must implement configuration_set_cls()")
 
     def __duplicates_reproducibility(self, generation: int, duplicates_reproducibility: bool) -> bool:

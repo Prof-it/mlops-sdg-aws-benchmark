@@ -13,7 +13,7 @@ from sae.parameters import GENERATOR_SEED, EVALUATOR_SEED
 from sae.monitoring.aws_sdg_file_manager import write_candidates_to_csv, write_pareto_front_to_csv
 
 
-class AwsJointSdgSaeAlgorithm(SaeAlgorithm[AwsJointSdgGenerationManager, AwsJointSdgSurrogateModel, AwsSdgConfigurationSet]):
+class AwsJointSdgSaeAlgorithm(SaeAlgorithm[AwsSdgConfigurationSet, AwsJointSdgSurrogateModel]):
 
     @override
     def _resume_configuration_set(self, row: pd.Series) -> AwsSdgConfigurationSet:

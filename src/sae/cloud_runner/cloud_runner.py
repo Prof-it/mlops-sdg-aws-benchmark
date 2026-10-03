@@ -12,7 +12,7 @@ class CloudExecutionError(RuntimeError):
     """An expected failure while executing an experiment on a cloud provider."""
 
 
-class CloudRunner[D: ConfigurationSet]:
+class CloudRunner[T: ConfigurationSet]:
 
     def run_experiments(self, candidates: list[Individual], candidates_file: Path):
         for candidate in candidates:
@@ -33,9 +33,9 @@ class CloudRunner[D: ConfigurationSet]:
         df.to_csv(candidates_file, index=False)
 
     @abstractmethod
-    def _run_cloud_execution(self, template_path: Path, config: D) -> tuple[float, float, float]:
+    def _run_cloud_execution(self, template_path: Path, config: T) -> tuple[float, float, float]:
         raise NotImplementedError("Subclasses must implement _run_cloud_execution()")
 
     @abstractmethod
-    def _match_candidate_by_configuration(self, config: D, df: pd.DataFrame):
+    def _match_candidate_by_configuration(self, config: T, df: pd.DataFrame):
         raise NotImplementedError("Subclasses must implement _match_candidate_by_configuration()")

@@ -15,7 +15,7 @@ from sae.surrogate_models.aws_co_sdg_surrogate_models import AwsCoSdgSurrogateMo
 from sae.cloud_runner.aws_sdg_cloud_runner import AwsSdgCloudRunner
 
 
-class AwsCoSdgSaeAlgorithm(SaeAlgorithm[AwsCoSdgGenerationManager, AwsCoSdgSurrogateModel, AwsCoSdgConfigurationSet]):
+class AwsCoSdgSaeAlgorithm(SaeAlgorithm[AwsCoSdgConfigurationSet, AwsCoSdgSurrogateModel]):
 
     @override
     def _resume_configuration_set(self, row: pd.Series) -> AwsSdgConfigurationSet:
@@ -43,6 +43,7 @@ class AwsCoSdgSaeAlgorithm(SaeAlgorithm[AwsCoSdgGenerationManager, AwsCoSdgSurro
         return AwsCoSdgGenerationManager(crossover_seed=crossover_seed, mutation_seed=mutation_seed, ranking_seed=ranking_seed,
                                  parent_sampler_seed=parent_sampler_seed)
 
+    @override
     def cloud_runner(self) -> AwsSdgCloudRunner:
         return AwsSdgCloudRunner()
 
