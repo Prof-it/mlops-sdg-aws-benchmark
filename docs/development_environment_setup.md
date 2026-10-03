@@ -94,7 +94,7 @@ stacks match the deployed resources:
 - `RESULTS_BUCKET_NAME` — must match the `BucketName` used in
   `out-of-band-resources.json`.
 - `STACK_NAME` — the CloudFormation stack name to use for the per-candidate
-  deployments generated during optimization.
+  deployments generated during optimization; the automatic runner appends a unique suffix to this name for each candidate.
 - `GENERATOR_IMAGE_REPO` / `GENERATOR_IMAGE_VERSION` and
   `EVALUATOR_IMAGE_REPO` / `EVALUATOR_IMAGE_VERSION` — the published ECR
   repository names and tags for the generator/evaluator Docker images, as
@@ -117,3 +117,15 @@ stacks match the deployed resources:
   `STORAGE_COST_GB_MONTH`, and the related request/IOPS constants) are hardcoded
   for `eu-central-1` and should, in principle, be updated to match the pricing of
   the newly selected region.
+
+### 3. Configure automatic or manual measurement
+
+The automatic runner uses `boto3` from the local optimization process. Configure AWS credentials and a default region for that process, matching the account and region used for the out-of-band bucket and ECR images. Its AWS identity must be able to upload/read/delete objects in the results bucket, create/inspect/delete the generated CloudFormation stacks (including their IAM resources), and start/inspect Step Functions executions.
+
+Choose the mode in [src/sae/parameters.py](../src/sae/parameters.py) before `start` or `resume`:
+
+- `OFFLINE_EXECUTION = False` enables the actual cloud-measurement workflow.
+- `AUTOMATIC_MEASUREMENT = True` enables the automatic runner, with confirmation before each candidate batch.
+- `AUTOMATIC_MEASUREMENT = False` selects manual measurement and CLI `resume`. **Use this setting to reproduce the thesis experiments.**
+
+The checkpoint, candidate CSV, and CloudFormation template files are written before measurement in either cloud mode, preserving the manual alternative and fallback. See [running_optimization_processes.md](running_optimization_processes.md#21-choose-the-cloud-measurement-mode) for artifact paths, failure recovery, and the reproducibility requirements.

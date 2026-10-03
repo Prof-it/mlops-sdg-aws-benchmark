@@ -58,6 +58,8 @@ The project is organized around the following cycle:
 
 This is the same pattern described in the architecture notes and allows the system to reduce expensive real-world evaluations while still converging toward strong Pareto-optimal configurations.
 
+Cloud measurement can run automatically or manually, based on `AUTOMATIC_MEASUREMENT` in [src/sae/parameters.py](src/sae/parameters.py). The checkpoint, candidate CSV, and CloudFormation template files are written **before measurement** in either cloud mode, preserving the manual alternative and fallback if automatic execution is declined or fails. **Set `AUTOMATIC_MEASUREMENT = False` to reproduce the thesis experiments.**
+
 ## Extendability and design principles
 
 The codebase is explicitly designed to be extensible:
@@ -119,10 +121,10 @@ For a standard local setup, follow the steps described in the docs:
 
 1. Create and activate a Python 3.12 virtual environment
 2. Install dependencies from `requirements.txt`
-3. Generate an initial LHS sample for the target algorithm variant
+3. Generate an initial LHS sample for the target algorithm variant and populate its CSV with real measurements
 4. Start the optimization with the chosen `main`, `model-only`, or `cloud-only` workflow
-5. Evaluate the generated candidates on the real cloud infrastructure
-6. Resume the run with the produced checkpoint and evaluation files until the budget is exhausted
+5. Evaluate the generated candidates on the real cloud infrastructure using the selected measurement mode (`AUTOMATIC_MEASUREMENT = False` for thesis reproduction)
+6. Resume the run with the produced checkpoint and evaluation files until the budget is exhausted; successful automatic measurement batches invoke `resume` directly
 
 ## Third-party data
 Third-party datasets are not distributed with this repository or through a public container registry. The repository provides scripts that allow users to download the required data from their original sources and prepare them locally for inclusion in the experimental Docker images.

@@ -2,6 +2,22 @@
 
 All reported data can be verified in the JSON evaluation and runtime metric files located in the indicated folders. These files serve as evidence of the execution, as they are generated directly by the pipeline utility functions responsible for tracking the optimization objectives. Differences may be observed in the reported runtime values because delays caused by the temporary unavailability of on-demand instances (reported in the corresponding table columns, e.g., Instance Waiting Time) have been subtracted. This adjustment prevents infrastructure-related delays from biasing the results and the Random Forest model's ability to learn meaningful relationships between compute instances and the optimization objectives. These delays are discussed in Section 4.5.5 of the thesis.
 
+The current optimizer supports automatic AWS measurement through [AwsSdgCloudRunner](../src/sae/cloud_runner/aws_sdg_cloud_runner.py), controlled by `AUTOMATIC_MEASUREMENT` in [src/sae/parameters.py](../src/sae/parameters.py). **Set `AUTOMATIC_MEASUREMENT = False` to reproduce the experiments reported in the thesis**, retaining the recorded measurements and adjustments described here. The historical results below are not replaced by new automatic executions.
+
+## Automatic measurement and result files
+
+With `OFFLINE_EXECUTION = False`, the checkpoint, candidate CSV, and CloudFormation template files are written **before measurement**, preserving manual execution as the selected alternative or as a fallback. The automatic runner updates matching configuration rows in the CSV after each completed candidate and resumes the optimizer after a successful batch. See the [running guide](running_optimization_processes.md#21-choose-the-cloud-measurement-mode) for mode selection and recovery.
+
+The runner reads objects under `results/<config_encoded>/` in `RESULTS_BUCKET_NAME`:
+
+| Candidate CSV column | Result file | JSON field |
+|---|---|---|
+| `accuracy` | `eval_metrics.json` | `test.mAP.mAP` |
+| `runtime` (seconds) | `runtime-cost-metrics.json` | `runtime.wall_clock_seconds` |
+| `cost` (USD) | `runtime-cost-metrics.json` | `costs.total_actual_usd` |
+
+Automatic collection uses raw wall-clock runtime without subtracting instance-availability waiting times. To reproduce the thesis experiments, use `AUTOMATIC_MEASUREMENT = False` and preserve the recorded measurements and runtime adjustments described in this document.
+
 ## 1. Preliminary sampling
 This refers to Appendix C of the thesis.
 
@@ -233,7 +249,7 @@ Gen|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|
 
 The reported candidate set consists of 47 configurations rather than 50 because erroneous duplicate executions were omitted from this summary; nevertheless, these duplicates were intentionally retained during the optimization process to preserve reproducibility, as discussed in Section 2.4.
 
-<a name="nota1">¹</a> The record flagged in generation 13 of the joint optimization contains inaccurate objective values because, during execution, the output from a different but similar configuration was mistakenly used. The discrepancy is minimal (the original values were accuracy 0.3645, runtime 1822.38, and cost 0.417), and the configuration is not part of the Pareto set; therefore, any resulting bias in the surrogate model is expected to be limited and absorbed. However, correcting the measurement, despite the small discrepancy, would alter the optimization trajectory, leading to different candidate configurations and consequently requiring new cloud measurements, which are not feasible given the available budget. Furthermore, retaining this value is necessary to reproduce the optimization process as originally executed. This type of manual error is a consequence of a limitation of the artifact and is also mentioned in [architecture_overview.md](architecture_overview.md).
+<a name="nota1">¹</a> The record flagged in generation 13 of the joint optimization contains inaccurate objective values because, during execution, the output from a different but similar configuration was mistakenly used. The discrepancy is minimal (the original values were accuracy 0.3645, runtime 1822.38, and cost 0.417), and the configuration is not part of the Pareto set; therefore, any resulting bias in the surrogate model is expected to be limited and absorbed. However, correcting the measurement, despite the small discrepancy, would alter the optimization trajectory, leading to different candidate configurations and consequently requiring new cloud measurements, which are not feasible given the available budget. Furthermore, retaining this value is necessary to reproduce the optimization process as originally executed. This type of manual error reflects a limitation of the manual measurement workflow used for the thesis, as discussed in [architecture_overview.md](architecture_overview.md). The current automatic runner reduces manual output association, but this historical record must remain unchanged for thesis reproduction with `AUTOMATIC_MEASUREMENT = False`.
 
 ### 2.3. Pareto Set
 The following configurations and objectives constitute the final Pareto set obtained after completing the SAEA optimization process.
@@ -271,7 +287,9 @@ The outputs of the pipeline executions, from which objective values are extracte
 Since the optimization process was developed, fixed, corrected, and adapted while optimization was already underway, minor errors occurred during measurement collection and optimization submission, which undermined the "clean" reproducibility of the joint optimization run with the current source code version. In particular, these problems arose from the implementation of the elimination of duplicate candidates - in order to avoid increasing the number of function evaluations with duplicate measurements - carried out during the process. However, once the error was discovered through the reproducibility tests, it was no longer possible to repeat the process perfectly because the available budget had been exhausted.
 
 The following instructions should be followed to ensure the reproducibility of the joint optimization process corresponding to the results reported above:
-- allow duplicates up to generation 4 by using the parameter `--duplicates-reproducibility` at startup (as already reported in the example command in [running_optimization_processes.md](running_optimization_processes.md))
+
+- set `AUTOMATIC_MEASUREMENT = False` in [src/sae/parameters.py](../src/sae/parameters.py) before `start` or `resume`, and use the recorded candidate measurements, including the waiting-time adjustments and the historical measurement error described in Section 2.2
+- allow duplicates up to generation 4 by using the parameter `--duplicates-reproducibility` at startup (as already reported in the example command in the [Joint (main) algorithm](running_optimization_processes.md#joint-main-algorithm-1) section of [running_optimization_processes.md](running_optimization_processes.md))
 - at generation 6, manually add the duplicate at the second-to-last position in the candidate file `candidates_evaluated_6.csv`: `10,512,3,UNIPC,100,8,0,g4dn.2xlarge,8,0,g4dn.2xlarge,1,1,EBS gp3,TRUE,0,0.37105419,1535.126348,0.722652339,0.379,1832.07,0.504`
 
 ## 3. SAEA model-only optimization

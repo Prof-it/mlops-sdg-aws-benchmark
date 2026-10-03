@@ -50,6 +50,21 @@ python3 src/sae/main.py cloud-only-lhs-sampler --provider AWS --n-samples 50 --s
 
 Each of these commands writes a CSV file of sampled configurations (e.g. `results/R2/lhs_samples.csv`, `results/B1/lhs_samples_mo.csv`, `results/B2/lhs_samples_bo.csv`) that is later passed as `--lhs-file` to the corresponding `start` command.
 
+The initial LHS configurations must have real `accuracy`, `runtime`, and `cost` values in that CSV before `start`.
+
+### 2.1. Choose the cloud measurement mode
+
+Set `AUTOMATIC_MEASUREMENT` in [src/sae/parameters.py](../src/sae/parameters.py) before `start` or `resume`. It is a Python parameter, not a CLI option, and controls candidate measurement for all three AWS optimization variants when `OFFLINE_EXECUTION = False`; it does not measure the initial LHS sample.
+
+- `True`: ask for confirmation before each batch, execute the candidates on AWS, update their CSV with real objectives, and resume the optimizer automatically after the entire batch succeeds. Declining the prompt pauses for manual measurement.
+- `False`: return after writing the batch artifacts, allowing users to measure manually and invoke CLI `resume`.
+
+**To preserve reproducibility of the experiments reported in the thesis, set `AUTOMATIC_MEASUREMENT = False`.** The current source sets it to `True`, so change it before reproducing those experiments and follow the [recorded measurement and duplicate-handling requirements](aws_sdg_outputs.md#24-reproducibility-issues).
+
+The checkpoint, candidate CSV, and CloudFormation template files are written **before measurement starts**, regardless of the selected measurement mode. This preserves manual measurement as an alternative (`False`) or a fallback if automatic execution is declined or fails. Default paths are `logs/checkpoints/checkpoint_fe<FE>_gen<GEN>.pkl`, `logs/candidates/candidates_evaluated_<GEN>.csv`, and `logs/configurations/aws/pipeline_template_<config_encoded>/pipeline_template_<config_encoded>.json`.
+
+If automatic execution raises `CloudExecutionError`, the optimizer pauses and retains measurements already written for completed candidates. Inspect the failed AWS execution and any remaining resources, complete the pending measurements using the saved templates, then invoke `resume` with the checkpoint and fully measured CSV. Unmeasured rows initially contain surrogate predictions in both the `pred_*` and objective columns: replace `accuracy`, `runtime`, and `cost` with real values for every candidate before resuming. Set `AUTOMATIC_MEASUREMENT = False` if subsequent batches should also use manual measurement.
+
 ## 3. Step 2 — Start an optimization run
 
 All three algorithms (`main`, `model-only`, `cloud-only`) share the same `start` options:
@@ -122,7 +137,7 @@ python3 src/sae/main.py cloud-only start --lhs-file results/B2/lhs_samples_bo.cs
 
 ## 4. Step 3 — Resume an interrupted run
 
-Long-running optimizations require real (cloud) measurements between generations, so a run can be interrupted and later resumed from a checkpoint. The `resume` mode is available for `main`, `model-only` and `cloud-only`, and shares the same options:
+Long-running optimizations require real (cloud) measurements for selected candidate batches, so a run can be interrupted and later resumed from a checkpoint. Use the CLI `resume` after manual measurement or automatic-measurement fallback; a successful automatic batch invokes the same resume logic directly. The `resume` mode is available for `main`, `model-only` and `cloud-only`, and shares the same options:
 
 | Option | Description |
 |---|---|
@@ -156,7 +171,7 @@ python3 src/sae/main.py cloud-only resume --provider AWS \
     --candidates results/B2/candidates/candidates_evaluated_5.csv
 ```
 
-Resume/measure cycles are repeated (updating `--checkpoint` and `--candidates` to the latest generation files) until the function evaluation budget (`--fe`) set at `start` time is reached.
+In manual mode, resume/measure cycles are repeated (updating `--checkpoint` and `--candidates` to the latest generation files) until the function evaluation budget (`--fe`) set at `start` time is reached. In automatic mode, successful batches continue this cycle directly, with a confirmation prompt before each new measurement batch.
 
 ## 5. Repeated validations on the final Pareto set
 
@@ -177,19 +192,20 @@ The `__main__` block of `config_to_iac.py` builds a single sample `AwsSdgConfigu
 ```mermaid
 flowchart TD
     A["lhs-sampler / model-only-lhs-sampler / cloud-only-lhs-sampler"] --> B["main / model-only / cloud-only start"]
-    B --> C["Evaluate generated candidates (real cloud measurements)"]
-    C --> D["main / model-only / cloud-only resume"]
+    B --> I["Save checkpoint, candidate CSV and templates before measurement"]
+    I --> C["Measure candidates: automatic AWS runner or manual workflow"]
+    C --> D["Resume: automatic after success, or CLI after manual measurement"]
     D --> E{"FE budget reached?"}
-    E -- No --> C
+    E -- No --> I
     E -- Yes --> F["Final Pareto front CSV"]
     F --> G["Repeated validations: config_to_iac.py with varied generator_seed / classes"]
     G --> H["Compare validation metrics against optimization result"]
 ```
 
 1. Run the appropriate `*-lhs-sampler` command to produce the initial population CSV.
-2. Run `start` with that CSV to launch the optimization, which produces a checkpoint and a list of candidates to evaluate.
-3. Evaluate the candidates (e.g. run the generated Infrastructure as a Code file(s) on the cloud provider).
-4. Run `resume` pointing to the latest checkpoint and evaluated-candidates CSV.
+2. Populate the LHS CSV with real measurements, then run `start`. For each selected batch, the optimizer saves a checkpoint, candidate CSV, and templates before measurement.
+3. Measure the candidates using the chosen mode: confirm automatic AWS execution, or deploy the saved templates manually and update the candidate CSV (`AUTOMATIC_MEASUREMENT` parameter).
+4. After manual measurement, run `resume` pointing to the latest checkpoint and fully measured candidate CSV. Successful automatic batches perform this step directly.
 5. Repeat steps 3–4 until the `--fe` budget is exhausted, then collect the final Pareto front.
 6. Re-validate selected Pareto-front configurations by regenerating their templates with `config_to_iac.py`, varying `generator_seed` and `classes` across repetitions, and comparing the resulting metrics against the original optimization run.
 

@@ -25,8 +25,9 @@ problem-agnostic.
 | [surrogate_models/surrogate_models.py](../src/sae/surrogate_models/surrogate_models.py) | `SurrogateModel[T]`: three Random Forest regressors (accuracy, runtime, cost) used to cheaply estimate the objectives of a configuration, plus `get_rmse` for error estimation used by model management. [aws_joint_sdg_linear_surrogate_model.py](../src/sae/surrogate_models/aws_joint_sdg_linear_surrogate_model.py) swaps in `LinearRegression` estimators, illustrating that the ML model class behind each objective is itself a pluggable detail. |
 | [lhs/lhs.py](../src/sae/lhs/lhs.py) | `Lhs[T]`: Latin Hypercube Sampling of the initial training set used to bootstrap the surrogate models before the evolutionary loop starts. |
 | [parameters.py](../src/sae/parameters.py) | Algorithm constants (checkpoint/log paths, `RMSE_REDUCTION`, `MAX_CONSECUTIVE_NO_CANDIDATES`), benchmark parameters (`GENERATOR_SEED`, `CLASSES`) and the practitioner-baseline defaults used for comparison runs. |
+| [cloud_runner/cloud_runner.py](../src/sae/cloud_runner/cloud_runner.py), [cloud_runner/aws_sdg_cloud_runner.py](../src/sae/cloud_runner/aws_sdg_cloud_runner.py) | `CloudRunner`: per-candidate execution and CSV measurement updates; `AwsSdgCloudRunner`: AWS stack deployment, Step Functions execution, S3 objective collection and cleanup after successful execution. |
 | [monitoring/](../src/sae/monitoring) | `RunLogger`, `ChartTracker` and CSV writers used to persist run logs, plots, candidates and the Pareto front. |
-| [main.py](../src/sae/main.py) | CLI entry point (`start`/`resume` subcommands) used to drive the algorithm across the offline expensive-evaluation cycle. |
+| [main.py](../src/sae/main.py) | CLI entry point (`start`/`resume` subcommands) used to drive the algorithm across the expensive-evaluation cycle. |
 | [entity/configuration_set.py](../src/entity/configuration_set.py), [entity/sdg_configuration_set.py](../src/entity/sdg_configuration_set.py), [entity/aws_sdg_configuration_set.py](../src/entity/aws_sdg_configuration_set.py) | `ConfigurationSet` (generic optimization-problem base, feasibility/constraint-violation contract), `SdgConfigurationSet` (adds the SDG model/pipeline dimensions) and `AwsSdgConfigurationSet` (adds the AWS cloud dimensions). See [Extendability](#extendability). |
 
 ## Algorithm loop
@@ -50,14 +51,32 @@ mirrors Algorithm 1 in Gu et al. (2022):
 5. **Model management** (`__model_management`, Algorithm 3): candidates are penalized by the current
    surrogate RMSE and only those that still dominate the existing Pareto front are selected for real
    (expensive) evaluation, avoiding wasted evaluation budget on surrogate over-optimism.
-6. **Resume**: once real evaluations are available, `resume` retrains the surrogate on them, updates
+6. **Cloud measurement**: with `OFFLINE_EXECUTION = False`, the algorithm saves the checkpoint and
+   candidate CSV and generates the CloudFormation template files **before measurement** in either
+   mode. With
+   `AUTOMATIC_MEASUREMENT = True`, it asks for confirmation and delegates execution to the cloud
+   runner; with `False`, it returns so users can measure manually. The files remain available for
+   manual fallback if automatic execution is declined or fails.
+7. **Resume**: once real evaluations are available, `resume` retrains the surrogate on them, updates
    the Pareto front and archive, and either loops back into `iteration` or terminates once the
-   evaluation budget `FE` is exhausted.
+   evaluation budget `FE` is exhausted. A successful automatic measurement batch invokes `resume`
+   directly; the manual workflow requires the CLI `resume` command.
 
-## Limitation
-The algorithm loop includes a manual step between candidate selection and `resume`: users run the selected configurations on the cloud and manually collect the resulting objective values before providing them to the optimizer for retraining. This workflow intentionally retains human oversight of the generated configurations and their executions; however, it can expose the process to transcription or output-association errors. One such error affected a record from the joint optimization, as documented in Section 2.2 of [aws_sdg_outputs.md](aws_sdg_outputs.md).
+## Cloud measurement and reproducibility
 
-Future work could automate this stage by directly executing the required cloud resources and collecting the resulting measurements programmatically, then updating the evaluated-candidate dataset consumed by `resume`. This would reduce manual handling while preserving the possibility of human review and validation. Any future automation should also account for cloud-instance availability waiting times by subtracting them from the calculated end-to-end pipeline runtime, as documented in [aws_sdg_outputs.md](aws_sdg_outputs.md), so that infrastructure provisioning delays do not bias the runtime objective.
+The AWS runner uploads each saved template to the results bucket, creates a uniquely named
+CloudFormation stack, starts and monitors its Step Functions execution, reads the objective JSON
+files from S3, and deletes the stack and uploaded template after success. `CloudRunner` updates the
+matching configuration rows in the existing candidate CSV after each completed candidate.
+
+The manual workflow used for the thesis can expose measurements to transcription or
+output-association errors. One such error affected a joint-optimization record, as documented in
+Section 2.2 of [aws_sdg_outputs.md](aws_sdg_outputs.md). Automatic collection reduces this manual
+handling, but reads the raw `runtime.wall_clock_seconds` value without subtracting cloud-instance
+availability waiting times. The thesis results include those adjustments and preserve historical
+measurement records that affect the optimization trajectory. **Set `AUTOMATIC_MEASUREMENT = False`
+in [parameters.py](../src/sae/parameters.py) to reproduce the thesis experiments**, and follow the
+[reproducibility notes](aws_sdg_outputs.md#24-reproducibility-issues).
 
 # Synthetic Data (AWS)
 See [synthetic_datset_images.md](synthetic_dataset_images.md)
@@ -119,6 +138,11 @@ implements the AWS instance/GPU/storage catalog used today, and
 class hierarchy so that adding Azure support is a matter of filling in its cloud-specific dimensions,
 constraints and a matching `config_to_iac` module, without touching `SaeAlgorithm`,
 `GenerationManager`, `SurrogateModel` or `Lhs`.
+
+For automatic measurement on another provider, also implement a `CloudRunner` subclass with
+`_run_cloud_execution` for deployment and objective collection, and
+`_match_candidate_by_configuration` for updating the matching CSV rows. The concrete algorithm's
+`cloud_runner()` method supplies this implementation to the shared measurement loop.
 
 ## Extending to other joint optimization problems
 
