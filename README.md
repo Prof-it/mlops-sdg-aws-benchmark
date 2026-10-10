@@ -24,6 +24,10 @@ The repository is organized as follows:
     The generation manager evolves candidate solutions via crossover and mutation.
     - `/lhs/`
     LHS sampling creates the initial feasible design set.
+    - `/cloud_runner/`
+    `CloudRunner` measures selected candidates and records accuracy, runtime,
+    and cost in the candidate CSV. `AwsSdgCloudRunner` handles AWS deployment,
+    execution, result retrieval, and cleanup.
   - `/entity/`
 	Configuration and constraint abstractions for the optimization problem. These configuration classes encode problem-specific dimensions and constraints.
   - `/aws/`
@@ -40,6 +44,15 @@ The repository is organized as follows:
 	Architecture, setup, execution, and documentation artifacts.
 
 This separation is intentional: the optimization engine is problem-agnostic, while the concrete configuration classes and cloud IaC generation logic adapt it to the SDG + AWS setting. 
+
+The local optimization process acts as the control plane: it generates and ranks
+candidates, persists checkpoints and templates, and decides which candidates
+require expensive evaluation. The cloud runner is the measurement boundary
+between that control plane and the AWS execution plane. It returns the three
+objective values needed by the optimizer and updates the candidate archive, so
+the evolutionary loop does not depend on AWS SDK or workflow details. When
+automatic measurement is disabled, the same saved templates can instead be
+executed through the documented manual workflow.
 
 ## Core optimization flow
 
