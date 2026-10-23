@@ -23,7 +23,7 @@ def _compute_pareto_front(individuals: list[Individual]) -> list[Individual]:
 def load_individuals_from_csv(csv_path: Path | str) -> list[Individual]:
     """Load individuals from a candidates CSV file."""
     csv_path = Path(csv_path)
-    df = pd.read_csv(csv_path).rename(columns={"accuracy2": "accuracy", "runtime2": "runtime", "cost2": "cost"})
+    df = pd.read_csv(csv_path).rename(columns={"accuracy2": "accuracy", "runtime2": "runtime", "cost2": "cost", "storageix": "storage_type"})
     individuals = []
     
     for _, row in df.iterrows():

@@ -1,5 +1,4 @@
 num_inference_steps,resolution,schedidx,scheduler,nimgs,gvcpus,ggpu,gen,evcpus,egpu,eval,compute,storageix,storage,accuracy,runtime,cost
 25,512,0,Euler,100,8,1,g5.2xlarge,4,2,g6.xlarge,2,3,EFS bursting,0.378,1342.557,0.740
-25,512,0,Euler,100,16,1,g5.4xlarge,4,2,g6.xlarge,4,3,EFS bursting,0.378,1310.413,1.284
 25,512,0,Euler,100,8,2,g6.2xlarge,4,0,g4dn.xlarge,1,3,EFS bursting,0.394,1998.657,0.553
 25,512,0,Euler,100,8,1,g5.2xlarge,4,2,g6.xlarge,4,3,EFS bursting,0.378,1172.073,1.026
