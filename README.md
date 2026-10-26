@@ -33,7 +33,7 @@ The repository is organized as follows:
   - `/aws/`
   	AWS-specific IaC generation and cloud deployment logic.
   - `/analysis/`
-      Analyses specific to the SDG problem: set-level metrics, sensitivity analysis, cost sensitivity, Pareto front/dominance utilities, and surrogate-model diagnostics used to study and report on the optimization results in the thesis.
+      Analyses specific to the SDG problem: set-level metrics, sensitivity analysis, cost sensitivity, Pareto front/dominance utilities, and surrogate-model diagnostics used to study and report on the optimization results in the paper.
   - `/synthetic_dataset/`
   	AWS-specific synthetic dataset generation and evaluation pipeline/benchmark.
 - `results/`
@@ -71,7 +71,7 @@ The project is organized around the following cycle:
 
 This is the same pattern described in the architecture notes and allows the system to reduce expensive real-world evaluations while still converging toward strong Pareto-optimal configurations.
 
-Cloud measurement can run automatically or manually, based on `AUTOMATIC_MEASUREMENT` in [src/sae/parameters.py](src/sae/parameters.py). The checkpoint, candidate CSV, and CloudFormation template files are written **before measurement** in either cloud mode, preserving the manual alternative and fallback if automatic execution is declined or fails. **Set `AUTOMATIC_MEASUREMENT = False` to reproduce the thesis experiments.**
+Cloud measurement can run automatically or manually, based on `AUTOMATIC_MEASUREMENT` in [src/sae/parameters.py](src/sae/parameters.py). The checkpoint, candidate CSV, and CloudFormation template files are written **before measurement** in either cloud mode, preserving the manual alternative and fallback if automatic execution is declined or fails. **Set `AUTOMATIC_MEASUREMENT = False` to reproduce the paper experiments.**
 
 ## Extendability and design principles
 
@@ -106,7 +106,7 @@ The documentation set in `docs/` provides the project context, operational guida
 - `docs/architecture_overview.md` — high-level description of the SAEA architecture, module responsibilities, optimization cycle, provider abstraction, extendability, and testing strategy
 - `docs/development_environment_setup.md` — Python 3.12 setup, virtual environment creation, dependency installation, and verification steps; also covers the AWS deployment prerequisites (creating the out-of-band S3 results bucket with a globally unique name, and configuring `src/aws/constants.py` with the bucket/stack names, Docker image constants, and the `AZ_SUBNETS`/pricing constants needed when deploying to a region other than `eu-central-1`)
 - `docs/running_optimization_processes.md` — how to generate LHS samples, launch new optimization runs, and resume interrupted runs for the joint and baseline algorithms
-- `docs/synthetic_dataset_images.md` — explanation of the synthetic dataset pipeline, generated image artifacts, and their role in the optimization loop; also documents how to reproduce the thesis experiment images and how to register the published generator/evaluator image versions in `src/aws/constants.py` for automatic CloudFormation stack generation
+- `docs/synthetic_dataset_images.md` — explanation of the synthetic dataset pipeline, generated image artifacts, and their role in the optimization loop; also documents how to reproduce the paper experiment images and how to register the published generator/evaluator image versions in `src/aws/constants.py` for automatic CloudFormation stack generation
 - `docs/aws_sdg_outputs.md` — AWS-specific outputs, generated artifacts, and deployment-oriented results produced during SDG optimization
 
 ### Architecture and design diagrams
@@ -114,7 +114,7 @@ The documentation set in `docs/` provides the project context, operational guida
 - `docs/UML-SAEA-activity-diagram.png` — activity diagram of the surrogate-assisted evolutionary loop and real-evaluation cycle
 - `docs/UML-SAEA-class-diagram.png` — class-level view of the generic optimization abstractions and AWS-specific instantiations
 - `docs/UML-SAEA-sequence-diagram.png` — interaction flow among the sampler, configuration set, optimization algorithm, surrogate model, and cloud evaluation stages
-- `docs/thesis-diagrams.drawio` — editable source for the project diagrams used in the research/thesis materials
+- `docs/uml-diagrams.drawio` — editable source for the project diagrams used in the research/paper materials
 
 ### How to use the documentation
 
@@ -137,14 +137,14 @@ For a standard local setup, follow the steps described in the docs:
 3. Configure the local `.env` file and `PYTHONPATH` as described in [Running the optimization processes](docs/running_optimization_processes.md#environment-variables)
 4. Generate an initial LHS sample for the target algorithm variant and populate its CSV with real measurements
 5. Start the optimization with the chosen `main`, `model-only`, or `cloud-only` workflow
-6. Evaluate the generated candidates on the real cloud infrastructure using the selected measurement mode (`AUTOMATIC_MEASUREMENT = False` for thesis reproduction)
+6. Evaluate the generated candidates on the real cloud infrastructure using the selected measurement mode (`AUTOMATIC_MEASUREMENT = False` to reproduce the paper experiments)
 7. Resume the run with the produced checkpoint and evaluation files until the budget is exhausted; successful automatic measurement batches invoke `resume` directly
 
 ### Environment variables
 
 The root `.env` file is local and git-ignored. In VS Code, configure the Python extension to load it with `"python.envFile": "${workspaceFolder}/.env"` and `"python.terminal.useEnvFile": true`. When running from a terminal, set the same variables in that terminal before launching the program; see the [full instructions](docs/running_optimization_processes.md#environment-variables).
 
-> **Note on reproducibility:** the reported thesis results and the outputs (`docs/aws_sdg_outputs.md`) were produced on **Ubuntu 24.04.1 LTS** with an **Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz**. Even with identical seeds, data, and scikit-learn version, the cost prediction of the regressor can differ slightly across CPU/OS combinations. These small differences can change the optimization trajectory, therefore bit-for-bit reproduction requires the same OS and CPU; see [Platform-dependent surrogate predictions](/docs/aws_sdg_outputs.md#6-platform-dependent-surrogate-predictions).
+> **Note on reproducibility:** the reported paper results and the outputs (`docs/aws_sdg_outputs.md`) were produced on **Ubuntu 24.04.1 LTS** with an **Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz**. Even with identical seeds, data, and scikit-learn version, the cost prediction of the regressor can differ slightly across CPU/OS combinations. These small differences can change the optimization trajectory, therefore bit-for-bit reproduction requires the same OS and CPU; see [Platform-dependent surrogate predictions](/docs/aws_sdg_outputs.md#6-platform-dependent-surrogate-predictions).
 
 ## Third-party data
 Third-party datasets are not distributed with this repository or through a public container registry. The repository provides scripts that allow users to download the required data from their original sources and prepare them locally for inclusion in the experimental Docker images.
@@ -152,7 +152,7 @@ Third-party datasets are not distributed with this repository or through a publi
 ### COCO
 The experiments use selected images and annotations from the COCO 2017 dataset. These data are downloaded from the official source through `data/COCO_downloader.py` and are not committed to the repository.
 
-See the [synthetic dataset documentation](/docs/synthetic_dataset_images.md) for reproducibility details on downloading the images used in the thesis experiments.
+See the [synthetic dataset documentation](/docs/synthetic_dataset_images.md) for reproducibility details on downloading the images used in the paper experiments.
 
 COCO annotations are licensed under Creative Commons Attribution 4.0. Copyright in the original images remains with the respective Flickr contributors. Users downloading and using the dataset are responsible for complying with the applicable COCO Terms of Use and image licences.
 

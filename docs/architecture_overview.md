@@ -69,13 +69,13 @@ CloudFormation stack, starts and monitors its Step Functions execution, reads th
 files from S3, and deletes the stack and uploaded template after success. `CloudRunner` updates the
 matching configuration rows in the existing candidate CSV after each completed candidate.
 
-The manual workflow used for the thesis can expose measurements to transcription or
+The manual workflow used for the experiments can expose measurements to transcription or
 output-association errors. One such error affected a joint-optimization record, as documented in
 Section 2.2 of [aws_sdg_outputs.md](aws_sdg_outputs.md). Automatic collection reduces this manual
 handling, but reads the raw `runtime.wall_clock_seconds` value without subtracting cloud-instance
-availability waiting times. The thesis results include those adjustments and preserve historical
+availability waiting times. The results include those adjustments and preserve historical
 measurement records that affect the optimization trajectory. **Set `AUTOMATIC_MEASUREMENT = False`
-in [parameters.py](../src/sae/parameters.py) to reproduce the thesis experiments**, and follow the
+in [parameters.py](../src/sae/parameters.py) to reproduce the paper experiments**, and follow the
 [reproducibility notes](aws_sdg_outputs.md#24-reproducibility-issues).
 
 # Synthetic Data (AWS)

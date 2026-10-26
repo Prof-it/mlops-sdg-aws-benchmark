@@ -1,8 +1,8 @@
 # Experimental Results: Joint Optimization of Synthetic Data Generation and AWS Configuration
 
-All reported data can be verified in the JSON evaluation and runtime metric files located in the indicated folders. These files serve as evidence of the execution, as they are generated directly by the pipeline utility functions responsible for tracking the optimization objectives. Differences may be observed in the reported runtime values because delays caused by the temporary unavailability of on-demand instances (reported in the corresponding table columns, e.g., Instance Waiting Time) have been subtracted. This adjustment prevents infrastructure-related delays from biasing the results and the Random Forest model's ability to learn meaningful relationships between compute instances and the optimization objectives. These delays are discussed in Section 4.5.5 of the thesis.
+All reported data can be verified in the JSON evaluation and runtime metric files located in the indicated folders. These files serve as evidence of the execution, as they are generated directly by the pipeline utility functions responsible for tracking the optimization objectives. Differences may be observed in the reported runtime values because delays caused by the temporary unavailability of on-demand instances (reported in the corresponding table columns, e.g., Instance Waiting Time) have been subtracted. This adjustment prevents infrastructure-related delays from biasing the results and the Random Forest model's ability to learn meaningful relationships between compute instances and the optimization objectives.
 
-The current optimizer supports automatic AWS measurement through [AwsSdgCloudRunner](../src/sae/cloud_runner/aws_sdg_cloud_runner.py), controlled by `AUTOMATIC_MEASUREMENT` in [src/sae/parameters.py](../src/sae/parameters.py). **Set `AUTOMATIC_MEASUREMENT = False` to reproduce the experiments reported in the thesis**, retaining the recorded measurements and adjustments described here. The historical results below are not replaced by new automatic executions.
+The current optimizer supports automatic AWS measurement through [AwsSdgCloudRunner](../src/sae/cloud_runner/aws_sdg_cloud_runner.py), controlled by `AUTOMATIC_MEASUREMENT` in [src/sae/parameters.py](../src/sae/parameters.py). **Set `AUTOMATIC_MEASUREMENT = False` to reproduce the experiments reported in the paper**, retaining the recorded measurements and adjustments described here. The historical results below are not replaced by new automatic executions.
 
 ## Automatic measurement and result files
 
@@ -16,12 +16,12 @@ The runner reads objects under `results/<config_encoded>/` in `RESULTS_BUCKET_NA
 | `runtime` (seconds) | `runtime-cost-metrics.json` | `runtime.wall_clock_seconds` |
 | `cost` (USD) | `runtime-cost-metrics.json` | `costs.total_actual_usd` |
 
-Automatic collection uses raw wall-clock runtime without subtracting instance-availability waiting times. To reproduce the thesis experiments, use `AUTOMATIC_MEASUREMENT = False` and preserve the recorded measurements and runtime adjustments described in this document.
+Automatic collection uses raw wall-clock runtime without subtracting instance-availability waiting times. To reproduce the paper experiments, use `AUTOMATIC_MEASUREMENT = False` and preserve the recorded measurements and runtime adjustments described in this document.
 
 ## 1. Preliminary sampling
-This refers to Appendix C of the thesis.
+This refers to Section 2 of the supplementary document.
 
-Samples were collected using LHS, for the initial iteration of data collection, followed by a search space analysis as detailed in Sections 4.3 and Appendix C.
+Samples were collected using LHS, for the initial iteration of data collection, followed by a search space analysis as detailed in Section 2 of the supplementary document.
 - Seed: 46
 - Feasible samples: 45
 - Measured samples: 31
@@ -99,7 +99,7 @@ Nr. inference steps|Res|Scheduler|Generated images|Generator instance|Evaluator 
 10|256|DPM|200|g4dn.12xlarge|g5.xlarge|On-Demand|2|EBS gp3|FALSE|||||||||||
 
 ## 2. SAEA joint-optimization
-This refers to results in Section 6.2 of the thesis.
+
 
 ### 2.1. Initial population
 Samples are collected using LHS for the initial iteration of data collection, followed by the execution of SAEA. The outputs of the pipeline executions are available in `/results/R2/observations`.
@@ -249,14 +249,14 @@ Gen|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|
 
 The reported candidate set consists of 47 configurations rather than 50 because erroneous duplicate executions were omitted from this summary; nevertheless, these duplicates were intentionally retained during the optimization process to preserve reproducibility, as discussed in Section 2.4.
 
-<a name="nota1">¹</a> The record flagged in generation 13 of the joint optimization contains inaccurate objective values because, during execution, the output from a different but similar configuration was mistakenly used. The discrepancy is minimal (the original values were accuracy 0.3645, runtime 1822.38, and cost 0.417), and the configuration is not part of the Pareto set; therefore, any resulting bias in the surrogate model is expected to be limited and absorbed. However, correcting the measurement, despite the small discrepancy, would alter the optimization trajectory, leading to different candidate configurations and consequently requiring new cloud measurements, which are not feasible given the available budget. Furthermore, retaining this value is necessary to reproduce the optimization process as originally executed. This type of manual error reflects a limitation of the manual measurement workflow used for the thesis, as discussed in [architecture_overview.md](architecture_overview.md). The current automatic runner reduces manual output association, but this historical record must remain unchanged for thesis reproduction with `AUTOMATIC_MEASUREMENT = False`.
+<a name="nota1">¹</a> The record flagged in generation 13 of the joint optimization contains inaccurate objective values because, during execution, the output from a different but similar configuration was mistakenly used. The discrepancy is minimal (the original values were accuracy 0.3645, runtime 1822.38, and cost 0.417), and the configuration is not part of the Pareto set; therefore, any resulting bias in the surrogate model is expected to be limited and absorbed. However, correcting the measurement, despite the small discrepancy, would alter the optimization trajectory, leading to different candidate configurations and consequently requiring new cloud measurements, which are not feasible given the available budget. Furthermore, retaining this value is necessary to reproduce the optimization process as originally executed. This type of manual error reflects a limitation of the manual measurement workflow used for the paper experiments, as discussed in [architecture_overview.md](architecture_overview.md). The current automatic runner reduces manual output association, but this historical record must remain unchanged to reproduce the paper experiments with `AUTOMATIC_MEASUREMENT = False`.
 
 ### 2.3. Pareto Set
 The following configurations and objectives constitute the final Pareto set obtained after completing the SAEA optimization process.
 
-From this set, the set-level metrics reported in Section 6.3 of the thesis are derived.
+From this set, the set-level metrics reported in Section 4.1 of the paper are derived.
 
-_Accuracy_, _runtime_, and _cost_ are reported as averages over three executions using different generator seeds and COCO class/prompt sets, following the repeated-experiment procedure described in Section 5.4.1. The class-specific prompts are reported in Table 36 of Appendix E.2.
+_Accuracy_, _runtime_, and _cost_ are reported as averages over three executions using different generator seeds and COCO class/prompt sets, following the repeated-experiment procedure described in Section 3.5 of the paper. The class-specific prompts are reported in Section 6 of the supplementary document.
 
 Strikethrough records are removed from the final Pareto set because, after averaging their values across repeated validations (although the original Pareto set was constructed from first-run values), they either violated the constraints or became dominated solutions within the same set.
 
@@ -296,7 +296,7 @@ The following instructions should be followed to ensure the reproducibility of t
 
 
 ## 3. SAEA model-only optimization
-This refers to Section 6.3.1 of the thesis.
+This refers to Section 4.1 of the paper.
 
 Samples are collected using LHS for the initial iteration of data collection, followed by the execution of SAEA.
 
@@ -350,9 +350,9 @@ Gen|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|
 ### 3.3. Pareto Set
 The following configurations and objectives constitute the final Pareto set obtained after completing the SAEA optimization process.
 
-From this set, the set-level metrics reported in Section 6.3 of the thesis are derived.
+From this set, the set-level metrics reported in Section 4.1 of the paper are derived.
 
-_Accuracy_, _runtime_, and _cost_ are reported as averages over three executions using different generator seeds and COCO class/prompt sets, following the repeated-experiment procedure described in Section 5.4.1. The class-specific prompts are reported in Table 36 of Appendix E.2.
+_Accuracy_, _runtime_, and _cost_ are reported as averages over three executions using different generator seeds and COCO class/prompt sets, following the repeated-experiment procedure described in Section 3.5 of the paper. The class-specific prompts are reported in Section 6 of the supplementary document.
 
 Strikethrough records are removed from the final Pareto set because, after averaging their values across repeated validations (although the original Pareto set was constructed from first-run values), they either violated the constraints or became dominated solutions within the same set.
 
@@ -364,7 +364,7 @@ The outputs of the pipeline executions, from which objective values are extracte
 ~~4~~|~~512~~|~~DPM~~|~~50~~|~~16~~|~~1~~|~~g5.4xlarge~~|~~32~~|~~0~~|~~g4dn.8xlarge~~|~~2~~|~~EFS bursting~~|~~0.333 ± 0.048~~|~~912.143 ± 168.755~~|~~0.868 ± 0.197~~|~~0.340~~|~~816.810~~|~~1.096~~|~~0.378~~|~~812.630~~|~~0.756~~|~~0.282~~|~~1106.990~~|~~0.753~~|||~~243~~
 
 ## 4. SAEA cloud-only optimization
-This refers to Section 6.3.2 of the thesis.
+
 
 Samples are collected using LHS for the initial iteration of data collection, followed by the execution of SAEA.
 
@@ -419,9 +419,9 @@ Gen|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|
 ### 4.3. Pareto Set
 The following configurations and objectives constitute the final Pareto set obtained after completing the SAEA optimization process.
 
-From this set, the set-level metrics reported in Section 6.3 of the thesis are derived.
+From this set, the set-level metrics reported in Section 4.1 of the paper are derived.
 
-_Accuracy_, _runtime_, and _cost_ are reported as averages over three executions using different generator seeds and COCO class/prompt sets, following the repeated-experiment procedure described in Section 5.4.1. The class-specific prompts are reported in Table 36 of Appendix E.2.
+_Accuracy_, _runtime_, and _cost_ are reported as averages over three executions using different generator seeds and COCO class/prompt sets, following the repeated-experiment procedure described in Section 3.5 of the paper. The class-specific prompts are reported in Section 6 of the supplementary document.
 
 Strikethrough records are removed from the final Pareto set because, after averaging their values across repeated validations (although the original Pareto set was constructed from first-run values), they either violated the constraints or became dominated solutions within the same set.
 
@@ -435,7 +435,7 @@ The outputs of the pipeline executions, from which objective values are extracte
 25|512|Euler|100|8|1|g5.2xlarge|4|2|g6.xlarge|4|EFS bursting|0.378 ± 0.057|1172.073 ± 23.733|1.026 ± 0.037|0.408|1196.030|1.001|0.413|1171.620|1.068|0.312|1148.570|1.008||180|
 
 ## 5. Practitioner baseline
-The following table reports the average accuracy, runtime, and cost of the Practitioner baseline (Section 5.5.1) over three executions using different generator seeds, COCO classes, and prompts, as described in Section 5.4.1. The class-specific prompts are reported in Table 36 of Appendix E.2.
+The following table reports the average accuracy, runtime, and cost of the Practitioner baseline over three executions using different generator seeds, COCO classes, and prompts, as described in Section 3.5 of the paper. The class-specific prompts are reported in Section 6 of the supplementary document.
 
 The outputs of the pipeline executions, from which objective values are extracted, are available in `/results/practitioner_baseline_aws`.
 
@@ -444,7 +444,7 @@ The outputs of the pipeline executions, from which objective values are extracte
 25|512|Euler|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.357 ± 0.039|1504.022 ± 52.252|1.381 ± 0.022|0.326|1486.00|1.381|0.400|1562.90|1.403|0.344|1463.17|1.359
 
 ## 6. Platform-dependent surrogate predictions
-The thesis results and the outputs in this document were generated on the following reference environment:
+The paper results and the outputs in this document were generated on the following reference environment:
 
 - **OS:** Ubuntu 24.04.1 LTS
 - **CPU:** Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz

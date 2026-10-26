@@ -126,6 +126,6 @@ Choose the mode in [src/sae/parameters.py](../src/sae/parameters.py) before `sta
 
 - `OFFLINE_EXECUTION = False` enables the actual cloud-measurement workflow.
 - `AUTOMATIC_MEASUREMENT = True` enables the automatic runner, with confirmation before each candidate batch.
-- `AUTOMATIC_MEASUREMENT = False` selects manual measurement and CLI `resume`. **Use this setting to reproduce the thesis experiments.**
+- `AUTOMATIC_MEASUREMENT = False` selects manual measurement and CLI `resume`. **Use this setting to reproduce the paper experiments.**
 
 The checkpoint, candidate CSV, and CloudFormation template files are written before measurement in either cloud mode, preserving the manual alternative and fallback. See [running_optimization_processes.md](running_optimization_processes.md#21-choose-the-cloud-measurement-mode) for artifact paths, failure recovery, and the reproducibility requirements.
