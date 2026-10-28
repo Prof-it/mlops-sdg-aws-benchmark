@@ -19,9 +19,7 @@ The runner reads objects under `results/<config_encoded>/` in `RESULTS_BUCKET_NA
 Automatic collection uses raw wall-clock runtime without subtracting instance-availability waiting times. To reproduce the paper experiments, use `AUTOMATIC_MEASUREMENT = False` and preserve the recorded measurements and runtime adjustments described in this document.
 
 ## 1. Preliminary sampling
-This refers to Section 2 of the supplementary document.
-
-Samples were collected using LHS, for the initial iteration of data collection, followed by a search space analysis as detailed in Section 2 of the supplementary document.
+Samples were collected using LHS, for the initial iteration of data collection, followed by a search space analysis as detailed in Section "_Search space exploratory analysis_" of the Additional file 1.
 - Seed: 46
 - Feasible samples: 45
 - Measured samples: 31
@@ -254,9 +252,9 @@ The reported candidate set consists of 47 configurations rather than 50 because 
 ### 2.3. Pareto Set
 The following configurations and objectives constitute the final Pareto set obtained after completing the SAEA optimization process.
 
-From this set, the set-level metrics reported in Section 4.1 of the paper are derived.
+From this set, the set-level metrics reported in Section "_Comparative performance of joint configuration search_" of the paper are derived.
 
-_Accuracy_, _runtime_, and _cost_ are reported as averages over three executions using different generator seeds and COCO class/prompt sets, following the repeated-experiment procedure described in Section 3.5 of the paper. The class-specific prompts are reported in Section 6 of the supplementary document.
+_Accuracy_, _runtime_, and _cost_ are reported as averages over three executions using different generator seeds and COCO class/prompt sets, following the repeated-experiment procedure described in Section "_Comparative evaluation_" of the paper. The class-specific prompts are reported in Section "_Supplementary material_" of the Additional file 1.
 
 Strikethrough records are removed from the final Pareto set because, after averaging their values across repeated validations (although the original Pareto set was constructed from first-run values), they either violated the constraints or became dominated solutions within the same set.
 
@@ -296,7 +294,7 @@ The following instructions should be followed to ensure the reproducibility of t
 
 
 ## 3. SAEA model-only optimization
-This refers to Section 4.1 of the paper.
+This refers to Section "_Comparative performance of joint configuration search_" of the paper.
 
 Samples are collected using LHS for the initial iteration of data collection, followed by the execution of SAEA.
 
@@ -350,9 +348,9 @@ Gen|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|
 ### 3.3. Pareto Set
 The following configurations and objectives constitute the final Pareto set obtained after completing the SAEA optimization process.
 
-From this set, the set-level metrics reported in Section 4.1 of the paper are derived.
+From this set, the set-level metrics reported in Section "_Comparative performance of joint configuration search_" of the paper are derived.
 
-_Accuracy_, _runtime_, and _cost_ are reported as averages over three executions using different generator seeds and COCO class/prompt sets, following the repeated-experiment procedure described in Section 3.5 of the paper. The class-specific prompts are reported in Section 6 of the supplementary document.
+_Accuracy_, _runtime_, and _cost_ are reported as averages over three executions using different generator seeds and COCO class/prompt sets, following the repeated-experiment procedure described in Section "_Comparative evaluation_" of the paper. The class-specific prompts are reported in Section "Supplementary material" of the Additional file 1.
 
 Strikethrough records are removed from the final Pareto set because, after averaging their values across repeated validations (although the original Pareto set was constructed from first-run values), they either violated the constraints or became dominated solutions within the same set.
 
@@ -419,9 +417,9 @@ Gen|Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|
 ### 4.3. Pareto Set
 The following configurations and objectives constitute the final Pareto set obtained after completing the SAEA optimization process.
 
-From this set, the set-level metrics reported in Section 4.1 of the paper are derived.
+From this set, the set-level metrics reported in Section "_Comparative performance of joint configuration search_" of the paper are derived.
 
-_Accuracy_, _runtime_, and _cost_ are reported as averages over three executions using different generator seeds and COCO class/prompt sets, following the repeated-experiment procedure described in Section 3.5 of the paper. The class-specific prompts are reported in Section 6 of the supplementary document.
+_Accuracy_, _runtime_, and _cost_ are reported as averages over three executions using different generator seeds and COCO class/prompt sets, following the repeated-experiment procedure described in Section "_Comparative evaluation_" of the paper. The class-specific prompts are reported in Section "Supplementary material" of the Additional file 1.
 
 Strikethrough records are removed from the final Pareto set because, after averaging their values across repeated validations (although the original Pareto set was constructed from first-run values), they either violated the constraints or became dominated solutions within the same set.
 
@@ -435,7 +433,7 @@ The outputs of the pipeline executions, from which objective values are extracte
 25|512|Euler|100|8|1|g5.2xlarge|4|2|g6.xlarge|4|EFS bursting|0.378 ± 0.057|1172.073 ± 23.733|1.026 ± 0.037|0.408|1196.030|1.001|0.413|1171.620|1.068|0.312|1148.570|1.008||180|
 
 ## 5. Practitioner baseline
-The following table reports the average accuracy, runtime, and cost of the Practitioner baseline over three executions using different generator seeds, COCO classes, and prompts, as described in Section 3.5 of the paper. The class-specific prompts are reported in Section 6 of the supplementary document.
+The following table reports the average _accuracy_, _runtime_, and _cost_ of the Practitioner baseline over three executions using different generator seeds, COCO classes, and prompts, as described in _Comparative evaluation_" of the paper. The class-specific prompts are reported in Section "Supplementary material" of the Additional file 1.
 
 The outputs of the pipeline executions, from which objective values are extracted, are available in `/results/practitioner_baseline_aws`.
 
