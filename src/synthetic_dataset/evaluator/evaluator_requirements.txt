@@ -1,7 +1,7 @@
-numpy>=1.26,<2
-ultralytics>=8.0.0
+numpy==1.26.2
+ultralytics==8.4.26
 boto3
 botocore
 pyyaml
 clean-fid
-torch-fidelity
+torch-fidelity==0.4.0
