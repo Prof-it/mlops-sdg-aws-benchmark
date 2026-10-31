@@ -1,4 +1,4 @@
-strategy,num_inference_steps,resolution,schedidx,scheduler,nimgs,gvcpus,ggpu,gen,evcpus,egpu,eval,compute,storageix,storage,accuracy,runtime,cost
+strategy,num_inference_steps,resolution,scheduler,scheduler_value,num_generated_images,generator_vcpus,generator_gpu_type,generator_instance_type,evaluator_vcpus,evaluator_gpu_type,evaluator_instance_type,compute_units,storage_type,storage_type_value,accuracy,runtime,cost
 joint,10,640,2,DPM,75,16,3,g6e.4xlarge,16,3,g6e.4xlarge,1,1,EBS gp3,0.358,1063.497,1.203
 joint,25,512,0,Euler,100,8,1,g5.2xlarge,4,2,g6.xlarge,2,3,EFS bursting,0.378,1316.017,0.732
 joint,10,512,2,DPM,50,8,0,g4dn.2xlarge,4,2,g6.xlarge,1,2,EBS io2,0.344,1051.520,0.630
