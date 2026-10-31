@@ -452,3 +452,19 @@ With identical scikit-learn version, training data, and random seeds, the cost p
 The prediction differences are small and generally lead to approximately the same candidate configurations. However, the surrogate predictions are used for ranking and selection at every optimization step, so a small cost difference can change a tie or a ranking decision and consequently alter later generations, measurements, and checkpoints. The optimization process therefore cannot be reproduced perfectly across these environments, even when the seeds, input data, and package versions match.
 
 For an exact reproduction of the reported experimental process, use the reference Ubuntu/CPU combination above, together with the same Python and dependency versions and the documented seeds. WSL2 or a Linux container can provide a compatible Linux userspace, but they do not guarantee the reference CPU or bit-identical floating-point behavior. Reproducing on another CPU or OS should be understood as an approximate replication: compare candidate sets and Pareto fronts rather than expecting identical intermediate predictions, generations, or logs.
+
+### 6.1. Measured platform effect
+The three SAEA optimizations were replayed with `AUTOMATIC_MEASUREMENT = False` on the following environment, and the results were compared with the reference runs:
+
+- **OS:** Windows 10
+- **CPU:** 12th Gen Intel(R) Core(TM) i5-12450H (2.00 GHz)
+
+The table reports the first generation at which the proposed candidates diverge, meaning that the two environments propose different candidate configurations. Cost predictions can already differ in earlier generations, even when the proposed candidates are still identical.
+
+|Optimization|First diverging generation|Observed divergence|
+|---|---|---|
+|Model-only (Section 3)|1|One of the candidates proposed on the reference environment is missing.|
+|Cloud-only (Section 4)|5|The generation 5 candidate is not proposed at generation 5, but the same configuration is proposed at generation 11. The final Pareto set is the same as the one in Section 4.3.|
+|Joint (Section 2)|3|Candidates differ from generation 3 onward.|
+
+For the joint optimization, the cost predictions of the 8 candidates proposed in both environments in generations 0–3, before the candidates diverge, differ by 0.00235 USD on average. The largest difference is 0.00790 USD (0.72350999865447600 on Windows vs 0.73141330267227500 on Ubuntu).
