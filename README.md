@@ -140,11 +140,67 @@ For a standard local setup, follow the steps described in the docs:
 6. Evaluate the generated candidates on the real cloud infrastructure using the selected measurement mode (`AUTOMATIC_MEASUREMENT = False` to reproduce the paper experiments)
 7. Resume the run with the produced checkpoint and evaluation files until the budget is exhausted; successful automatic measurement batches invoke `resume` directly
 
+Steps 1–3 can be replaced by the Ubuntu 24.04 container described in [Running with Docker](#running-with-docker-ubuntu-2404).
+
 ### Environment variables
 
 The root `.env` file is local and git-ignored. In VS Code, configure the Python extension to load it with `"python.envFile": "${workspaceFolder}/.env"` and `"python.terminal.useEnvFile": true`. When running from a terminal, set the same variables in that terminal before launching the program; see the [full instructions](docs/running_optimization_processes.md#environment-variables).
 
 > **Note on reproducibility:** the reported paper results and the outputs (`docs/aws_sdg_outputs.md`) were produced on **Ubuntu 24.04.1 LTS** with an **Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz**. Even with identical seeds, data, and scikit-learn version, the cost prediction of the regressor can differ slightly across CPU/OS combinations. These small differences can change the optimization trajectory, therefore bit-for-bit reproduction requires the same OS and CPU; see [Platform-dependent surrogate predictions](/docs/aws_sdg_outputs.md#6-platform-dependent-surrogate-predictions).
+
+### Running with Docker (Ubuntu 24.04)
+
+The root [Dockerfile](Dockerfile) rebuilds the optimizer on the same **Ubuntu 24.04** base and Python 3.12 stack used for the paper experiments, with the dependencies pinned. The surrogate predictions can still vary with the host **CPU**, so bit-for-bit reproduction of the reported trajectories also requires the CPU listed in the note above.
+
+Build the image from the repository root:
+
+```bat
+docker build -t sdg-optimizer .
+```
+
+The container accepts the same `<algorithm> <mode> [options...]` arguments documented in [Running the optimization processes](docs/running_optimization_processes.md). `logs/` and `results/` folders must be mounted from the host, so that LHS files, checkpoints, and candidate CSVs are read from and written back to the working copy.
+
+The examples below use the Windows Command Prompt (`^` line continuation, `%cd%`); on Linux/WSL use `\` and `$PWD` instead.
+
+```bat
+:: Initial LHS sample of the joint search
+docker run --rm -it ^
+  -v "%cd%\logs:/app/logs" ^
+  -v "%cd%\results:/app/results" ^
+  sdg-optimizer:latest lhs-sampler --provider AWS --n-samples 76 --seed 550284
+
+:: Start the joint optimization
+docker run --rm -it ^
+  -v "%cd%\logs:/app/logs" ^
+  -v "%cd%\results:/app/results" ^
+  sdg-optimizer:latest main start --lhs-file results/R2/lhs_samples.csv --fe 95 --provider AWS ^
+    --crossover-seed 60417 ^
+    --mutation-seed 11558 ^
+    --ranking-seed 64717 ^
+    --parent-sampler-seed 9106 ^
+    --random-forest-state-seed 34915 ^
+    --p0 0.55 ^
+    --bar-A 0.319 ^
+    --bar-C 1.5 ^
+    --bar-T 2276 ^
+    --duplicates-reproducibility true
+
+:: Resume the optimization from a checkpoint and the evaluated candidates
+docker run --rm -it ^
+  -v "%cd%\logs:/app/logs" ^
+  -v "%cd%\results:/app/results" ^
+  sdg-optimizer:latest main resume --provider AWS ^
+    --checkpoint logs/checkpoints/checkpoint_fe45_gen0.pkl ^
+    --candidates results/R2/candidates/candidates_evaluated_0.csv
+```
+
+Since the source code is copied into the image at build time, rebuild it after changing `src/sae/parameters.py` (e.g. `AUTOMATIC_MEASUREMENT`) or `src/aws/constants.py`. When `AUTOMATIC_MEASUREMENT = True`, the container also needs AWS credentials. Mount the host `~/.aws` directory read-only and select the profile by adding these options to `docker run`:
+
+```bat
+  -v "%USERPROFILE%\.aws:/root/.aws:ro" -e AWS_PROFILE=<profile> ^
+```
+
+Alternatively, pass `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_DEFAULT_REGION` with `-e`.
 
 ## Third-party data
 Third-party datasets are not distributed with this repository or through a public container registry. The repository provides scripts that allow users to download the required data from their original sources and prepare them locally for inclusion in the experimental Docker images.
