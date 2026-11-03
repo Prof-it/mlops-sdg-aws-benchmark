@@ -1,0 +1,23 @@
+num_inference_steps,resolution,scheduler,scheduler_value,num_generated_images,generator_vcpus,generator_gpu_type,generator_instance_type,evaluator_vcpus,evaluator_gpu_type,evaluator_instance_type,compute_units,storage_type,storage_type_value,accuracy,runtime,cost
+25,512,0,Euler,100,8,2,g6.2xlarge,16,2,g6.4xlarge,1,2,EBS io2,0.362,1713.65,1.201
+25,512,0,Euler,100,16,0,g4dn.4xlarge,4,0,g4dn.xlarge,2,3,EFS bursting,0.361,2040.32,1.136
+25,512,0,Euler,100,8,3,g6e.2xlarge,4,3,g6e.xlarge,1,0,S3 Standard,0.305,3686.27,2.636
+25,512,0,Euler,100,4,1,g5.xlarge,16,1,g5.4xlarge,3,3,EFS bursting,0.342,1507.70,1.058
+25,512,0,Euler,100,4,2,g6.xlarge,4,3,g6e.xlarge,2,3,EFS bursting,0.359,1483.56,0.898
+25,512,0,Euler,100,16,1,g5.4xlarge,4,3,g6e.xlarge,2,0,S3 Standard,0.382,3571.47,2.777
+25,512,0,Euler,100,4,1,g5.xlarge,8,2,g6.2xlarge,1,0,S3 Standard,0.408,3988.87,1.515
+25,512,0,Euler,100,4,0,g4dn.xlarge,16,3,g6e.4xlarge,1,1,EBS gp3,0.378,2573.17,1.031
+25,512,0,Euler,100,8,1,g5.2xlarge,32,0,g4dn.8xlarge,1,0,S3 Standard,0.326,4161.64,3.001
+25,512,0,Euler,100,16,2,g6.4xlarge,16,0,g4dn.4xlarge,1,1,EBS gp3,0.356,1933.57,0.897
+25,512,0,Euler,100,16,0,g4dn.4xlarge,4,2,g6.xlarge,2,3,EFS bursting,0.375,1755.02,1.121
+25,512,0,Euler,100,8,1,g5.2xlarge,32,3,g6e.8xlarge,4,0,S3 Standard,0.382,3451.01,5.704
+25,512,0,Euler,100,16,1,g5.4xlarge,32,2,g6.8xlarge,2,3,EFS bursting,0.408,1390.18,1.188
+25,512,0,Euler,100,16,3,g6e.4xlarge,8,2,g6.2xlarge,4,0,S3 Standard,0.351,3790.55,2.749
+25,512,0,Euler,100,16,2,g6.4xlarge,8,1,g5.2xlarge,4,0,S3 Standard,0.320,3802.17,2.345
+25,512,0,Euler,100,4,3,g6e.xlarge,16,3,g6e.4xlarge,2,3,EFS bursting,0.305,1206.10,1.342
+25,512,0,Euler,100,32,1,g5.8xlarge,4,2,g6.xlarge,1,3,EFS bursting,0.408,1652.08,1.026
+25,512,0,Euler,100,8,2,g6.2xlarge,4,0,g4dn.xlarge,1,3,EFS bursting,0.356,2027.33,0.557
+25,512,0,Euler,100,4,2,g6.xlarge,32,0,g4dn.8xlarge,2,0,S3 Standard,0.326,3921.49,3.786
+25,512,0,Euler,100,4,1,g5.xlarge,8,2,g6.2xlarge,4,3,EFS bursting,0.408,1289.17,1.035
+25,512,0,Euler,100,8,1,g5.2xlarge,4,2,g6.xlarge,4,3,EFS bursting,0.408,1196.03,1.001
+25,512,0,Euler,100,8,1,g5.2xlarge,4,1,g5.xlarge,4,3,EFS bursting,0.342,1220.39,1.080

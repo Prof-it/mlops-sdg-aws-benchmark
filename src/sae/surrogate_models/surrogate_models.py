@@ -150,8 +150,14 @@ class SurrogateModel[T: ConfigurationSet]:
         rmse_cost_orig = float(np.sqrt(np.mean((np.expm1(np.maximum(0.0, pred_cost)) - y_cost) ** 2)))
         return rmse_acc, rmse_run_log, rmse_cost_log, rmse_run_orig, rmse_cost_orig
 
-    def check_ranking_correlation(self, individuals: list[Individual], test_random_state=234123, test_size=0.2) -> None:
-        """Train on 80 % of individuals, score on the held-out 20 % to check overfitting."""
+    def check_ranking_correlation(self, individuals: list[Individual], test_random_state=234123, test_size=0.2) -> tuple[float, ...]:
+        """Train on 80 % of individuals, score on the held-out 20 % to check overfitting.
+
+        Returns (tau_acc, pval_acc, tau_run, pval_run, tau_cost, pval_cost,
+                 rmse_acc, rmse_run_log, rmse_cost_log, rmse_run_orig, rmse_cost_orig)
+        computed on the held-out split. Runtime and cost RMSE are given both in log1p
+        space (the space the models are trained in) and in the original space.
+        """
         from sklearn.model_selection import train_test_split
 
         all_X = [self._config_to_features(ind.config) for ind in individuals]
@@ -171,12 +177,14 @@ class SurrogateModel[T: ConfigurationSet]:
         self._y_cost        = y_cost_tr
         self._fit()
 
-        def _rmse_split(X, y_acc, y_run, y_cost) -> tuple[float, float, float]:
+        def _rmse_split(X, y_acc, y_run, y_cost) -> tuple[float, ...]:
             from scipy.stats import kendalltau
             X_arr     = np.array(X)
             y_acc_a   = np.array(y_acc)
-            y_run_t   = np.log1p(np.maximum(0.0, np.array(y_run)))
-            y_cost_t  = np.log1p(np.maximum(0.0, np.array(y_cost)))
+            y_run_a   = np.array(y_run)
+            y_cost_a  = np.array(y_cost)
+            y_run_t   = np.log1p(np.maximum(0.0, y_run_a))
+            y_cost_t  = np.log1p(np.maximum(0.0, y_cost_a))
 
             pred_acc  = self._rf_accuracy.predict(X_arr)
             pred_run  = self._rf_runtime.predict(X_arr)
@@ -186,7 +194,16 @@ class SurrogateModel[T: ConfigurationSet]:
             tau_acc,  pval_acc = kendalltau(y_acc_a, pred_acc)
             tau_run,  pval_run = kendalltau(y_run_t, pred_run)
             tau_cost, pval_cost = kendalltau(y_cost_t, pred_cost)
-            return tau_acc, pval_acc, tau_run, pval_run, tau_cost, pval_cost
+
+            rmse_acc      = float(np.sqrt(np.mean((pred_acc - y_acc_a) ** 2)))
+            rmse_run_log  = float(np.sqrt(np.mean((pred_run - y_run_t) ** 2)))
+            rmse_cost_log = float(np.sqrt(np.mean((pred_cost - y_cost_t) ** 2)))
+            # Original-space RMSE: back-transform log1p predictions via expm1 (as in predict_*)
+            rmse_run_orig  = float(np.sqrt(np.mean((np.expm1(np.maximum(0.0, pred_run)) - y_run_a) ** 2)))
+            rmse_cost_orig = float(np.sqrt(np.mean((np.expm1(np.maximum(0.0, pred_cost)) - y_cost_a) ** 2)))
+
+            return (tau_acc, pval_acc, tau_run, pval_run, tau_cost, pval_cost,
+                    rmse_acc, rmse_run_log, rmse_cost_log, rmse_run_orig, rmse_cost_orig)
 
         print(f"Train size: {len(X_tr)}   Test size: {len(X_te)}")
         _rmse_split(X_tr, y_acc_tr, y_run_tr, y_cost_tr)

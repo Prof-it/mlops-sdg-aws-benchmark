@@ -9,9 +9,11 @@ from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
 from entity.sdg_configuration_set import SdgConfigurationSet
 from analysis.confidence_intervals import confidence_interval
 
+DATA_FILE = "joint_optimization_data.csv"
+
 
 def _load_population() -> list[Individual]:
-    training_data = pd.read_csv(Path(__file__).resolve().parent / "training_data.csv")  # LHS of real case + samples
+    training_data = pd.read_csv(Path(__file__).resolve().parent / DATA_FILE)  # LHS of real case + samples
     population: list[Individual] = []
     for _, row in training_data.iterrows():
         config: SdgConfigurationSet = AwsSdgConfigurationSet(**{k: v for k, v in row.to_dict().items() if k in AwsSdgConfigurationSet.get_dimensions().keys()})
@@ -29,6 +31,9 @@ def evaluate_surrogate_rank_correlation(model_class: Callable, model_label: str,
     accuracy_taus, accuracy_pvals = [], []
     runtime_taus, runtime_pvals = [], []
     cost_taus, cost_pvals = [], []
+    acc_rmses = []
+    run_rmses_log, run_rmses_orig = [], []
+    cost_rmses_log, cost_rmses_orig = [], []
     best_surrogate_model = None
 
     for i in range(n_runs):
@@ -36,7 +41,8 @@ def evaluate_surrogate_rank_correlation(model_class: Callable, model_label: str,
         split_seed = random.randint(0, 2**32 - 1)
         surrogate_model = model_class(random_state=model_seed)
 
-        tau_acc, pval_acc, tau_run, pval_run, tau_cost, pval_cost = surrogate_model.check_ranking_correlation(
+        (tau_acc, pval_acc, tau_run, pval_run, tau_cost, pval_cost,
+         rmse_acc, rmse_run_log, rmse_cost_log, rmse_run_orig, rmse_cost_orig) = surrogate_model.check_ranking_correlation(
             feasible,
             test_random_state=split_seed,
             test_size=0.20,
@@ -45,7 +51,10 @@ def evaluate_surrogate_rank_correlation(model_class: Callable, model_label: str,
             f"Run {i+1:02d} - {seed_label}: {model_seed} - Split Seed: {split_seed} - "
             f"Kendall's tau: accuracy={tau_acc:.4f} (p={pval_acc:.4f}), "
             f"runtime={tau_run:.4f} (p={pval_run:.4f}), "
-            f"cost={tau_cost:.4f} (p={pval_cost:.4f})"
+            f"cost={tau_cost:.4f} (p={pval_cost:.4f}) - "
+            f"RMSE: accuracy={rmse_acc:.4f}, "
+            f"runtime={rmse_run_log:.4f} (log) / {rmse_run_orig:.4f} (orig), "
+            f"cost={rmse_cost_log:.4f} (log) / {rmse_cost_orig:.4f} (orig)"
         )
 
         if best_surrogate_model is None or (
@@ -61,6 +70,11 @@ def evaluate_surrogate_rank_correlation(model_class: Callable, model_label: str,
         runtime_pvals.append(pval_run)
         cost_taus.append(tau_cost)
         cost_pvals.append(pval_cost)
+        acc_rmses.append(rmse_acc)
+        run_rmses_log.append(rmse_run_log)
+        run_rmses_orig.append(rmse_run_orig)
+        cost_rmses_log.append(rmse_cost_log)
+        cost_rmses_orig.append(rmse_cost_orig)
 
     acc_ci = confidence_interval(accuracy_taus)
     run_ci = confidence_interval(runtime_taus)
@@ -73,6 +87,15 @@ def evaluate_surrogate_rank_correlation(model_class: Callable, model_label: str,
     print(f"  Accuracy Kendall's tau: [{acc_ci[0]:.4f}, {acc_ci[1]:.4f}], p-value: [{acc_pval_ci[0]:.4f}, {acc_pval_ci[1]:.4f}]")
     print(f"  Runtime Kendall's tau:  [{run_ci[0]:.4f}, {run_ci[1]:.4f}], p-value: [{run_pval_ci[0]:.4f}, {run_pval_ci[1]:.4f}]")
     print(f"  Cost Kendall's tau:     [{cost_ci[0]:.4f}, {cost_ci[1]:.4f}], p-value: [{cost_pval_ci[0]:.4f}, {cost_pval_ci[1]:.4f}]")
+
+    acc_rmse_ci = confidence_interval(acc_rmses)
+    run_rmse_log_ci = confidence_interval(run_rmses_log)
+    run_rmse_orig_ci = confidence_interval(run_rmses_orig)
+    cost_rmse_log_ci = confidence_interval(cost_rmses_log)
+    cost_rmse_orig_ci = confidence_interval(cost_rmses_orig)
+    print(f"  Accuracy RMSE:          [{acc_rmse_ci[0]:.4f}, {acc_rmse_ci[1]:.4f}]")
+    print(f"  Runtime RMSE (log):     [{run_rmse_log_ci[0]:.4f}, {run_rmse_log_ci[1]:.4f}], (orig): [{run_rmse_orig_ci[0]:.4f}, {run_rmse_orig_ci[1]:.4f}]")
+    print(f"  Cost RMSE (log):        [{cost_rmse_log_ci[0]:.4f}, {cost_rmse_log_ci[1]:.4f}], (orig): [{cost_rmse_orig_ci[0]:.4f}, {cost_rmse_orig_ci[1]:.4f}]")
 
     print(
         f"\nBest {model_label} - Kendall's tau: "
