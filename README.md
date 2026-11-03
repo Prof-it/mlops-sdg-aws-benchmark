@@ -146,7 +146,7 @@ Steps 1–3 can be replaced by the Ubuntu 24.04 container described in [Running 
 
 The root `.env` file is local and git-ignored. In VS Code, configure the Python extension to load it with `"python.envFile": "${workspaceFolder}/.env"` and `"python.terminal.useEnvFile": true`. When running from a terminal, set the same variables in that terminal before launching the program; see the [full instructions](docs/running_optimization_processes.md#environment-variables).
 
-> **Note on reproducibility:** the reported paper results and the outputs (`docs/aws_sdg_outputs.md`) were produced on **Ubuntu 24.04.1 LTS** with an **Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz**. Even with identical seeds, data, and scikit-learn version, the cost prediction of the regressor can differ slightly across CPU/OS combinations. These small differences can change the optimization trajectory, therefore bit-for-bit reproduction requires the same OS and CPU; see [Platform-dependent surrogate predictions](/docs/aws_sdg_outputs.md#6-platform-dependent-surrogate-predictions).
+> **Note on reproducibility:** the reported paper results and the outputs (`docs/aws_sdg_outputs.md`) were produced on **Ubuntu 24.04.1 LTS** with an **Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz**. Even with identical seeds, data, and scikit-learn version, the cost prediction of the regressor can differ slightly across CPU/OS combinations. These small differences can change the optimization trajectory, therefore bit-for-bit reproduction requires the same OS and CPU; see [Trajectory replay](/docs/aws_sdg_outputs.md#62-trajectory-replay).
 
 ### Running with Docker (Ubuntu 24.04)
 

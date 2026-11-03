@@ -441,19 +441,24 @@ The outputs of the pipeline executions, from which objective values are extracte
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 25|512|Euler|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.357 ± 0.039|1504.022 ± 52.252|1.381 ± 0.022|0.326|1486.00|1.381|0.400|1562.90|1.403|0.344|1463.17|1.359
 
-## 6. Platform-dependent surrogate predictions
-The paper results and the outputs in this document were generated on the following reference environment:
+## 6. Reproducibility
+
+### 6.1. Re-analysis
+The reported results can be re-analyzed from the recorded measurements and outputs on any platform.
+
+### 6.2. Trajectory replay
+The optimization trajectories can be replayed exactly only on the reference platform and, for the joint optimization, with the manual interventions described in Section 2.4. The paper results and the outputs in this document were generated on the following reference environment:
 
 - **OS:** Ubuntu 24.04.1 LTS
 - **CPU:** Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz
 
 With identical scikit-learn version, training data, and random seeds, the cost predictions produced by the `RandomForestRegressor` can differ slightly on another CPU or operating system. The observed discrepancy is a floating-point rounding effect in the scikit-learn surrogate prediction path. It was observed both on Windows 11, even when using the same CPU model, and on Amazon Linux 2023.12.20260930 with an Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz.
 
-The prediction differences are small and generally lead to approximately the same candidate configurations. However, the surrogate predictions are used for ranking and selection at every optimization step, so a small cost difference can change a tie or a ranking decision and consequently alter later generations, measurements, and checkpoints. The optimization process therefore cannot be reproduced perfectly across these environments, even when the seeds, input data, and package versions match.
+The prediction differences are small and generally lead to approximately the same candidate configurations. However, the surrogate predictions are used for ranking and selection at every optimization step, so a small cost difference can change a tie or a ranking decision and consequently alter later generations, measurements, and checkpoints. The optimization process therefore cannot be replayed exactly across these environments, even when the seeds, input data, and package versions match.
 
-For an exact reproduction of the reported experimental process, use the reference Ubuntu/CPU combination above, together with the same Python and dependency versions and the documented seeds. WSL2 or a Linux container can provide a compatible Linux userspace, but they do not guarantee the reference CPU or bit-identical floating-point behavior. Reproducing on another CPU or OS should be understood as an approximate replication: compare candidate sets and Pareto fronts rather than expecting identical intermediate predictions, generations, or logs.
+For an exact replay of the reported experimental process, use the reference Ubuntu/CPU combination above, together with the same Python and dependency versions and the documented seeds. WSL2 or a Linux container can provide a compatible Linux userspace, but they do not guarantee the reference CPU or bit-identical floating-point behavior. Replaying on another CPU or OS should be understood as an approximate replication: compare candidate sets and Pareto fronts rather than expecting identical intermediate predictions, generations, or logs.
 
-### 6.1. Measured platform effect
+#### 6.2.1. Measured platform effect
 The three SAEA optimizations were replayed with `AUTOMATIC_MEASUREMENT = False` on the following environment, and the results were compared with the reference runs:
 
 - **OS:** Windows 10
@@ -468,3 +473,6 @@ The table reports the first generation at which the proposed candidates diverge,
 |Joint (Section 2)|3|Candidates differ from generation 3 onward.|
 
 For the joint optimization, the cost predictions of the 8 candidates proposed in both environments in generations 0–3, before the candidates diverge, differ by 0.00235 USD on average. The largest difference is 0.00790 USD (0.72350999865447600 on Windows vs 0.73141330267227500 on Ubuntu).
+
+### 6.3. New cloud runs
+New runs on AWS are reproducible only statistically, not measurement by measurement.

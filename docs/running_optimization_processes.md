@@ -95,7 +95,7 @@ Set `AUTOMATIC_MEASUREMENT` in [src/sae/parameters.py](../src/sae/parameters.py)
 - `True`: ask for confirmation before each batch, execute the candidates on AWS, update their CSV with real objectives, and resume the optimizer automatically after the entire batch succeeds. Declining the prompt pauses for manual measurement.
 - `False`: return after writing the batch artifacts, allowing users to measure manually and invoke CLI `resume`.
 
-**To preserve reproducibility of the experiments reported in the paper, set `AUTOMATIC_MEASUREMENT = False`.** The current source sets it to `True`, so change it before reproducing those experiments and follow the [recorded measurement and duplicate-handling requirements](aws_sdg_outputs.md#24-reproducibility-issues).
+**To preserve reproducibility of the experiments reported in the paper, set `AUTOMATIC_MEASUREMENT = False`.** Follow the [recorded measurement and duplicate-handling requirements](aws_sdg_outputs.md#24-reproducibility-issues).
 
 The checkpoint, candidate CSV, and CloudFormation template files are written **before measurement starts**, regardless of the selected measurement mode. This preserves manual measurement as an alternative (`False`) or a fallback if automatic execution is declined or fails. Default paths are `logs/checkpoints/checkpoint_fe<FE>_gen<GEN>.pkl`, `logs/candidates/candidates_evaluated_<GEN>.csv`, and `logs/configurations/aws/pipeline_template_<config_encoded>/pipeline_template_<config_encoded>.json`.
 
