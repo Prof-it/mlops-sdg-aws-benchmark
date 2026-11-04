@@ -158,7 +158,7 @@ Build the image from the repository root:
 docker build -t sdg-optimizer .
 ```
 
-The container accepts the same `<algorithm> <mode> [options...]` arguments documented in [Running the optimization processes](docs/running_optimization_processes.md). `logs/` and `results/` folders must be mounted from the host, so that LHS files, checkpoints, and candidate CSVs are read from and written back to the working copy.
+The container accepts the same `<algorithm> <mode> [options...]` arguments documented in [Running the optimization processes](docs/running_optimization_processes.md). `logs/` and `results/` folders must be mounted from the host, so that LHS files, checkpoints, and candidate CSVs are read from and written back to the working copy. Pass `--output-dir` to the LHS samplers so the sample is written to a mounted folder; the default `data/` folder is not mounted, and its output would be lost when the container exits.
 
 The examples below use the Windows Command Prompt (`^` line continuation, `%cd%`); on Linux/WSL use `\` and `$PWD` instead.
 
@@ -167,7 +167,7 @@ The examples below use the Windows Command Prompt (`^` line continuation, `%cd%`
 docker run --rm -it ^
   -v "%cd%\logs:/app/logs" ^
   -v "%cd%\results:/app/results" ^
-  sdg-optimizer:latest lhs-sampler --provider AWS --n-samples 76 --seed 550284
+  sdg-optimizer:latest lhs-sampler --provider AWS --n-samples 76 --seed 550284 --output-dir logs/lhs/R2
 
 :: Start the joint optimization
 docker run --rm -it ^

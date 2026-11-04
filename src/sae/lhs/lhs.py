@@ -1,4 +1,5 @@
 from abc import abstractmethod
+from pathlib import Path
 import numpy as np
 import pandas as pd
 from scipy.stats import qmc
@@ -61,7 +62,7 @@ class Lhs[T: ConfigurationSet]:
 
         return configurations
 
-    def extract_lhs_samples(self, n_samples: int, seed: int):
+    def extract_lhs_samples(self, n_samples: int, seed: int, output_dir: Path = LHS_DATA_DIR):
 
         configurations = self.sample(n_samples=n_samples, seed=seed)
 
@@ -71,5 +72,8 @@ class Lhs[T: ConfigurationSet]:
             feasible = config.compute_feasibility()
             rows.append(self._write_row(config, feasible))
 
-        pd.DataFrame(rows).to_csv(LHS_DATA_DIR / self._file_name(), index=False)
-        print("Configurations written to ", LHS_DATA_DIR / self._file_name())
+        output_dir = Path(output_dir)
+        output_dir.mkdir(parents=True, exist_ok=True)
+        output_file = output_dir / self._file_name()
+        pd.DataFrame(rows).to_csv(output_file, index=False)
+        print("Configurations written to ", output_file)

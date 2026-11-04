@@ -1,5 +1,7 @@
 from pathlib import Path
 
+from parameters import LHS_DATA_DIR
+
 from lhs.aws_joint_sdg_lhs import AwsJointSdgLhs
 from lhs.aws_mo_sdg_lhs import AwsMoSdgLhs
 from lhs.aws_co_sdg_lhs import AwsCoSdgLhs
@@ -36,6 +38,7 @@ def lhs_compile_args(parser_p):
     parser_p.add_argument("--n-samples", type=int, default=45, metavar="N")
     parser_p.add_argument("--oversample", type=int, default=103, metavar="N")
     parser_p.add_argument("--seed", type=int, default=46, metavar="N")
+    parser_p.add_argument("--output-dir", type=Path, default=LHS_DATA_DIR, metavar="DIR") # Folder where the LHS CSV is written
 
 
 if __name__ == "__main__":
@@ -73,21 +76,24 @@ if __name__ == "__main__":
         sampler = AwsJointSdgLhs()
         configurations = sampler.extract_lhs_samples(
             n_samples=args.n_samples,
-            seed=args.seed
+            seed=args.seed,
+            output_dir=args.output_dir
         )
         exit(0)
     elif args.algorithm == "model-only-lhs-sampler":
         sampler = AwsMoSdgLhs()
         configurations = sampler.extract_lhs_samples(
             n_samples=args.n_samples,
-            seed=args.seed
+            seed=args.seed,
+            output_dir=args.output_dir
         )
         exit(0)
     elif args.algorithm == "cloud-only-lhs-sampler":
         sampler = AwsCoSdgLhs()
         configurations = sampler.extract_lhs_samples(
             n_samples=args.n_samples,
-            seed=args.seed
+            seed=args.seed,
+            output_dir=args.output_dir
         )
         exit(0)
 

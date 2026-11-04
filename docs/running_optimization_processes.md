@@ -65,26 +65,27 @@ Before starting any optimization run, an initial population must be sampled via 
 | `--n-samples` | Number of feasible samples to keep | 45 |
 | `--oversample` | Number of raw candidates generated before filtering to feasible ones | 103 |
 | `--seed` | Random seed, for reproducibility | 46 |
+| `--output-dir` | Folder where `lhs_samples.csv` is written (created if missing) | `data/` |
 
 ### Joint (main) algorithm
 
 ```bash
-python3 src/sae/main.py lhs-sampler --provider AWS --n-samples 76 --seed 550284
+python3 src/sae/main.py lhs-sampler --provider AWS --n-samples 76 --seed 550284 --output-dir logs/lhs/R2
 ```
 
 ### Model-only baseline
 
 ```bash
-python3 src/sae/main.py model-only-lhs-sampler --provider AWS --n-samples 20 --seed 49858
+python3 src/sae/main.py model-only-lhs-sampler --provider AWS --n-samples 20 --seed 49858 --output-dir logs/lhs/B1
 ```
 
 ### Cloud-only baseline
 
 ```bash
-python3 src/sae/main.py cloud-only-lhs-sampler --provider AWS --n-samples 50 --seed 50204
+python3 src/sae/main.py cloud-only-lhs-sampler --provider AWS --n-samples 50 --seed 50204 --output-dir logs/lhs/B2
 ```
 
-Each of these commands writes a CSV file of sampled configurations (e.g. `results/R2/lhs_samples.csv`, `results/B1/lhs_samples_mo.csv`, `results/B2/lhs_samples_bo.csv`) that is later passed as `--lhs-file` to the corresponding `start` command.
+Each of these commands writes an `lhs_samples.csv` file of sampled configurations to `--output-dir` (default `data/`). That file is later passed as `--lhs-file` to the corresponding `start` command; the measured files of the paper runs are `results/R2/lhs_samples.csv`, `results/B1/lhs_samples_mo.csv` and `results/B2/lhs_samples_bo.csv`. An existing `lhs_samples.csv` in `--output-dir` is overwritten, so use a separate folder per run and do not point it at a `results/` folder that holds measured samples.
 
 The initial LHS configurations must have real `accuracy`, `runtime`, and `cost` values in that CSV before `start`.
 
