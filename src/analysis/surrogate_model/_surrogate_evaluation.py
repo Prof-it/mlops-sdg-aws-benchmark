@@ -9,7 +9,7 @@ from entity.aws_sdg_configuration_set import AwsSdgConfigurationSet
 from entity.sdg_configuration_set import SdgConfigurationSet
 from analysis.confidence_intervals import confidence_interval
 
-DATA_FILE = "joint_optimization_data.csv"
+DATA_FILE = "first_45_samples_training_data.csv"
 
 
 def _load_population() -> list[Individual]:
