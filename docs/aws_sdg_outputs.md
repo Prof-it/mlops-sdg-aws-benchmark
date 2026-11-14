@@ -4,6 +4,16 @@ All reported data can be verified in the JSON evaluation and runtime metric file
 
 The current optimizer supports automatic AWS measurement through [AwsSdgCloudRunner](../src/sae/cloud_runner/aws_sdg_cloud_runner.py), controlled by `AUTOMATIC_MEASUREMENT` in [src/sae/parameters.py](../src/sae/parameters.py). **Set `AUTOMATIC_MEASUREMENT = False` to reproduce the experiments reported in the paper**, retaining the recorded measurements and adjustments described here. The historical results below are not replaced by new automatic executions.
 
+> **Note on `total_space` in the run logs.** The `[space_coverage ...]` log lines of the original runs reported `total_space=1` because of a bug in the search-space size computation, fixed in commit `27512a4`. The coverage percentages printed in those logs are therefore wrong. The correct values are:
+>
+> | Run | Log timestamp | Checkpoint | Correct `total_space` | `surrogate_evals` | `real_evals` |
+> |---|---|---|---|---|---|
+> | Joint optimization | 2026-08-30T11:11:00 | `fe=95` | 737,280 | 5,635 (0.7643%) | 95 (0.01298%) |
+> | Model-only | 2026-09-05T17:24:24 | `fe=32` | 180 | 10,740 (596.6667%) | 32 (17.7778%) |
+> | Cloud-only | 2026-08-29T13:15:35 | `fe=33` | 4,096 | 10,490 (256.1035%) | 33 (0.8057%) |
+>
+> Surrogate evaluations can exceed 100% of the space because the same configuration may be evaluated by the surrogate multiple times, and the percentages count evaluations, not unique configurations.
+
 ## Automatic measurement and result files
 
 With `OFFLINE_EXECUTION = False`, the checkpoint, candidate CSV, and CloudFormation template files are written **before measurement**, preserving manual execution as the selected alternative or as a fallback. The automatic runner updates matching configuration rows in the CSV after each completed candidate and resumes the optimizer after a successful batch. See the [running guide](running_optimization_processes.md#21-choose-the-cloud-measurement-mode) for mode selection and recovery.
