@@ -1,5 +1,5 @@
 # ─── Base image: PyTorch + CUDA 12.1 (matches the GPU AMI used by ECS) ───────
-FROM pytorch/pytorch:2.1.2-cuda12.1-cudnn8-runtime
+FROM pytorch/pytorch:2.1.2-cuda12.1-cudnn8-runtime@sha256:3387e598cb94fc248d82e712a65b10931a990cea3a2e76362ca30d135f565de4
 
 # System libraries required by OpenCV (even the headless build needs libgl1)
 RUN apt-get update && apt-get install -y --no-install-recommends \
