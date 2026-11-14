@@ -103,11 +103,11 @@ The documentation set in `docs/` provides the project context, operational guida
 
 ### Core project documentation
 
-- `docs/architecture_overview.md` — high-level description of the SAEA architecture, module responsibilities, optimization cycle, provider abstraction, extendability, and testing strategy
-- `docs/development_environment_setup.md` — Python 3.12 setup, virtual environment creation, dependency installation, and verification steps; also covers the AWS deployment prerequisites (creating the out-of-band S3 results bucket with a globally unique name, and configuring `src/aws/constants.py` with the bucket/stack names, Docker image constants, and the `AZ_SUBNETS`/pricing constants needed when deploying to a region other than `eu-central-1`)
-- `docs/running_optimization_processes.md` — how to generate LHS samples, launch new optimization runs, and resume interrupted runs for the joint and baseline algorithms
-- `docs/synthetic_dataset_images.md` — explanation of the synthetic dataset pipeline, generated image artifacts, and their role in the optimization loop; also documents how to reproduce the paper experiment images and how to register the published generator/evaluator image versions in `src/aws/constants.py` for automatic CloudFormation stack generation
-- `docs/aws_sdg_outputs.md` — AWS-specific outputs, generated artifacts, and deployment-oriented results produced during SDG optimization
+- [docs/architecture_overview.md](docs/architecture_overview.md) — high-level description of the SAEA architecture, module responsibilities, optimization cycle, provider abstraction, extendability, and testing strategy
+- [docs/development_environment_setup.md](docs/development_environment_setup.md) — Python 3.12 setup, virtual environment creation, dependency installation, and verification steps; also covers the AWS deployment prerequisites (creating the out-of-band S3 results bucket with a globally unique name, and configuring `src/aws/constants.py` with the bucket/stack names, Docker image constants, and the `AZ_SUBNETS`/pricing constants needed when deploying to a region other than `eu-central-1`)
+- [docs/running_optimization_processes.md](docs/running_optimization_processes.md) — how to generate LHS samples, launch new optimization runs, and resume interrupted runs for the joint and baseline algorithms
+- [docs/synthetic_dataset_images.md](docs/synthetic_dataset_images.md) — explanation of the synthetic dataset pipeline, generated image artifacts, and their role in the optimization loop; also documents how to reproduce the paper experiment images and how to register the published generator/evaluator image versions in `src/aws/constants.py` for automatic CloudFormation stack generation
+- [docs/aws_sdg_outputs.md](docs/aws_sdg_outputs.md) — AWS-specific outputs, generated artifacts, and deployment-oriented results produced during SDG optimization
 
 ### Architecture and design diagrams
 
@@ -148,9 +148,11 @@ The root `.env` file is local and git-ignored. In VS Code, configure the Python 
 
 > **Note on reproducibility:** the reported paper results and the outputs (`docs/aws_sdg_outputs.md`) were produced on **Ubuntu 24.04.1 LTS** with an **Intel(R) Xeon(R) Platinum 8259CL CPU @ 2.50GHz**. Even with identical seeds, data, and scikit-learn version, the cost prediction of the regressor can differ slightly across CPU/OS combinations. These small differences can change the optimization trajectory, therefore bit-for-bit reproduction requires the same OS and CPU; see [Trajectory replay](/docs/aws_sdg_outputs.md#62-trajectory-replay).
 
-### Running with Docker (Ubuntu 24.04)
+## Running with Docker (Ubuntu 24.04)
 
-The root [Dockerfile](Dockerfile) rebuilds the optimizer on the same **Ubuntu 24.04** base and Python 3.12 stack used for the paper experiments, with the dependencies pinned. The surrogate predictions can still vary with the host **CPU**, so bit-for-bit reproduction of the reported trajectories also requires the CPU listed in the note above.
+The root [Dockerfile](Dockerfile) rebuilds the optimizer on the same **Ubuntu 24.04** base and Python 3.12 stack used for the paper experiments. The image installs only the optimizer runtime from [requirements_optimizer.txt](requirements_optimizer.txt); the analysis and data-preparation dependencies are not included, so analysis scripts and downloaders are meant to run from the local environment only.
+
+The container fixes the software stack (OS, Python, and library versions) but not the CPU: it runs on the host processor, so it does **not** remove the platform effect described in the [note on reproducibility](#environment-variables). The surrogate predictions can still vary with the host CPU, so bit-for-bit reproduction of the reported trajectories also requires the CPU listed in that note.
 
 Build the image from the repository root:
 
@@ -194,7 +196,7 @@ docker run --rm -it ^
     --candidates results/R2/candidates/candidates_evaluated_0.csv
 ```
 
-Since the source code is copied into the image at build time, rebuild it after changing `src/sae/parameters.py` (e.g. `AUTOMATIC_MEASUREMENT`) or `src/aws/constants.py`. When `AUTOMATIC_MEASUREMENT = True`, the container also needs AWS credentials. Mount the host `~/.aws` directory read-only and select the profile by adding these options to `docker run`:
+Since the source code and dependencies are copied into the image at build time, rebuild it after changing `src/sae/parameters.py` (e.g. `AUTOMATIC_MEASUREMENT`), `src/aws/constants.py`, or `requirements_optimizer.txt`. When `AUTOMATIC_MEASUREMENT = True`, the container also needs AWS credentials. Mount the host `~/.aws` directory read-only and select the profile by adding these options to `docker run`:
 
 ```bat
   -v "%USERPROFILE%\.aws:/root/.aws:ro" -e AWS_PROFILE=<profile> ^

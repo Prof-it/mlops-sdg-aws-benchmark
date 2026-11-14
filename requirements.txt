@@ -1,20 +1,15 @@
-numpy==2.4.4
-pandas==3.0.2
-scikit-learn==1.8.0
-scipy==1.17.1
-diffusers==0.40.0
-torch==2.14.0
-transformers==5.17.0
-accelerate==1.16.0
-opencv-python==5.0.0.93
-matplotlib==3.11.2
-boto3==1.43.104
-pycocotools==2.0.11
-requests==2.34.2
-Pillow==12.3.0
-botocore==1.43.104
+# Full local installation: optimizer + analysis + data preparation.
+# The generator/evaluator images use their own requirements files under
+# src/synthetic_dataset/.
+
+# Optimizer runtime (also used by the root Dockerfile)
+-r requirements_optimizer.txt
+
+# Analysis (src/analysis)
 seaborn==0.13.2
 plotly==7.1.0
 pymoo==0.6.2
-pytest==9.1.1
-pytest-cov==7.1.0
+
+# COCO data preparation (data/)
+pycocotools==2.0.11
+requests==2.34.2

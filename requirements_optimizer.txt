@@ -1,0 +1,13 @@
+# Optimizer runtime: SAEA loop (src/sae), entity/aws IaC generation and the
+# AWS cloud runner. Installed by the root Dockerfile (optimizer image) and
+# included by requirements.txt for local installations.
+numpy==2.4.4
+pandas==3.0.2
+scikit-learn==1.8.0
+scipy==1.17.1
+matplotlib==3.11.2
+boto3==1.43.104
+botocore==1.43.104
+# Tests (test/)
+pytest==9.1.1
+pytest-cov==7.1.0

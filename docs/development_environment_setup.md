@@ -54,12 +54,24 @@ pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
+The dependencies are split across requirements files, so that each environment installs only what it needs. All versions are pinned.
+
+| File | Scope | Used by |
+|---|---|---|
+| [`requirements_optimizer.txt`](../requirements_optimizer.txt) | Optimizer runtime: SAEA loop, configuration/IaC generation, the AWS cloud runner and tests | Root [`Dockerfile`](../Dockerfile) (optimizer image) and local environment (included by `requirements.txt`) |
+| [`requirements.txt`](../requirements.txt) | Full local installation: includes `requirements_optimizer.txt` plus analysis and COCO data preparation | Local environment |
+
+The generator and evaluator libraries (PyTorch, diffusers, ultralytics, ...) are not installed locally; they only run inside their container images on AWS (see [synthetic_dataset_images.md](synthetic_dataset_images.md)).
+
+When adding a dependency, put it in `requirements_optimizer.txt` if it is imported by the optimizer code path (`src/sae`, `src/entity`, `src/aws`), otherwise in `requirements.txt`. Rebuild the optimizer image after changing `requirements_optimizer.txt`.
+
 ---
 
 ## Verify installation
 
 ```bash
-python -c "import torch, diffusers, numpy; print('OK')"
+python -c "import numpy, pandas, sklearn, scipy, boto3, pymoo; print('OK')"
+pytest
 ```
 
 ---
