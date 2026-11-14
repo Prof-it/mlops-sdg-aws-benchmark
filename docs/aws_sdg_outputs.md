@@ -476,3 +476,43 @@ For the joint optimization, the cost predictions of the 8 candidates proposed in
 
 ### 6.3. New cloud runs
 New runs on AWS are reproducible only statistically, not measurement by measurement.
+
+
+## 7. Container images
+The images used in the experiments were originally hosted in the IU account and have since been deleted. The digests listed below are builds of the same source from the author's account. The identical library versions across all tags (see the evaluator library-version table below) support their equivalence.
+
+**synthetic-dataset-evaluator**
+
+| Tag | Digest | Build date | Covered runs (configurations in /results) |
+| :---- | :---- | :---- | :---- |
+| 2026.09.01 | sha256:bb39a31dc949570359559b60d9a1fa940587953e958d7d5903d3e03e884d67c6 | 2026-09-01 | Validation repetitions E3 |
+| setup-1.1 | sha256:afdbd10127d2e81ad9c664d9cdbdea3848e2d381f7937d19df0f49a01a334ff2 | 2026-07-11 | E1 E2 E3 R2 |
+| setup-3.1 | sha256:df8186d0856ffe01c95295a34654fb35d2011aa49afb1c8a2026912f32723b0b | 2026-07-04 | Validation repetitions |
+| 2026.07.01.2 | sha256:ffe355c434affc4309a1dc441368f9fecbfe2a5d6ddd95345b49744498f95570 | 2026-07-01 | Validation repetitions |
+| 2026.05.16.2 | sha256:aba447a07a3965a1a24eebdae67ccdde51f3ba94a8ba09ce13ce1c1dc6623c01 | 2026-05-16 | B1 B2 R2 Practitioner baseline |
+
+Evaluator images of the preliminary analysis are no more available.
+
+**synthetic-dataset-generator**
+
+| Tag | Digest | Build date | Covered runs (configurations in /results) |
+| :---- | :---- | :---- | :---- |
+| 2026.09.01   | sha256:5b782737674cbd339f636bf882e212db04c3da6a2e7850aa18ac403ea4d01eb0 | 2026-09-01 | E3 |
+| setup-3.1 | sha256:8cb3471a5023665f73726bf6e62e6584ec40a23aa7a33b8d529838613ff59159 | 2026-07-11 | Validation repetitions |
+| setup-1.1   | sha256:2b896fd91db7994d674406d8f8c6fb032b117416df00ecced99bae2ec2d5b076 | 2026-07-11 | E1 E2 E3 R2 |
+| 2026.06.27.2    | sha256:46a4afb4edd73a9ac8b6d42197e2f39189e186231a41811aa43206ac51e24eb6 | 2026-07-04 | Validation repetitions |
+| 2026.07.01.1    | sha256:20bfa350d5a2fc94464605f2918ea46b375e54bd2e7a97069adba9a64eab6abf | 2026-07-01 | Validation repetitions |
+| 2026.05.14.4   | sha256:e2aa9c0e16f3bda2eb28c205328b03e40660142006623a46525a264f78d3729e | 2026-05-14 | B1 B2 R2 Practitioner baseline |
+
+Generator images of the preliminary analysis are no more available.
+
+**Evaluator library versions**
+
+| Image tag | numpy | torch | torch-fidelity | ultralytics |
+| ----- | ----- | ----- | ----- | ----- |
+| 2026.09.01 | 1.26.2 | 2.1.2 | 0.4.0 | 8.4.26 |
+| 2026.07.01.2 | 1.26.2 | 2.1.2 | 0.4.0 | 8.4.26 |
+| 2026.06.27.2 | 1.26.2 | 2.1.2 | 0.4.0 | 8.4.26 |
+| 2026.06.27.1 | 1.26.2 | 2.1.2 | 0.4.0 | 8.4.26 |
+| setup-1.1 | 1.26.2 | 2.1.2 | 0.4.0 | 8.4.26 |
+| 2026.05.16.2 | 1.26.2 | 2.1.2 | 0.4.0 | 8.4.26 |
