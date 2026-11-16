@@ -10,10 +10,11 @@ from entity.sdg_configuration_set import SdgConfigurationSet
 from analysis.confidence_intervals import confidence_interval
 
 DATA_FILE = "first_45_samples_training_data.csv"
+DEFAULT_DATA_PATH = Path(__file__).resolve().parent / DATA_FILE
 
 
-def _load_population() -> list[Individual]:
-    training_data = pd.read_csv(Path(__file__).resolve().parent / DATA_FILE)  # LHS of real case + samples
+def _load_population(csv_path: Path | str = DEFAULT_DATA_PATH) -> list[Individual]:
+    training_data = pd.read_csv(csv_path)  # LHS of real case + samples
     population: list[Individual] = []
     for _, row in training_data.iterrows():
         config: SdgConfigurationSet = AwsSdgConfigurationSet(**{k: v for k, v in row.to_dict().items() if k in AwsSdgConfigurationSet.get_dimensions().keys()})
@@ -23,9 +24,10 @@ def _load_population() -> list[Individual]:
     return population
 
 
-def evaluate_surrogate_rank_correlation(model_class: Callable, model_label: str, seed_label: str, n_runs: int = 82, seed: int = 1987484) -> None:
+def evaluate_surrogate_rank_correlation(model_class: Callable, model_label: str, seed_label: str, n_runs: int = 82, seed: int = 1987484,
+                                       csv_path: Path | str = DEFAULT_DATA_PATH) -> None:
     random.seed(seed)
-    population = _load_population()
+    population = _load_population(csv_path)
     feasible = list(filter(lambda ind: ind.config.compute_feasibility(), population))
 
     accuracy_taus, accuracy_pvals = [], []

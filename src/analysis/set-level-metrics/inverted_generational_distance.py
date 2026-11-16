@@ -1,50 +1,53 @@
+from pathlib import Path
+
 from pymoo.indicators.igd import IGD
 from pymoo.indicators.igd_plus import IGDPlus
 
-from common import normalize_front, load_front, RESULTS_PATH
+from common import (
+    normalize_front,
+    load_front,
+    build_front_parser,
+    apply_worst_bounds,
+    DEFAULT_REFERENCE_FRONT,
+    DEFAULT_JOINT_FRONT,
+    DEFAULT_MODEL_FRONT,
+    DEFAULT_CLOUD_FRONT,
+    DEFAULT_PRACTITIONER_FRONT,
+)
 
 
-def compute_igd() -> None:
+def compute_igd(
+    reference_path: Path = DEFAULT_REFERENCE_FRONT,
+    joint_path: Path = DEFAULT_JOINT_FRONT,
+    model_path: Path = DEFAULT_MODEL_FRONT,
+    cloud_path: Path = DEFAULT_CLOUD_FRONT,
+    practitioner_path: Path = DEFAULT_PRACTITIONER_FRONT,
+) -> None:
     """Compute and print IGD and IGD+ indicators for each Pareto front.
 
     All fronts are normalised to [0, 1]^3 before evaluation so that the three
     objectives (accuracy, runtime, cost) are treated on an equal scale.
 
     Fronts evaluated:
-    - Joint optimisation  (R2)
-    - Model-only baseline (B1)
-    - Cloud-only baseline (B2)
-    - Practitioner baseline (efs-based)
+    - Joint optimisation  (default: R2)
+    - Model-only baseline (default: B1)
+    - Cloud-only baseline (default: B2)
+    - Practitioner baseline (default: efs-based)
     """
     # Load reference front (all non-dominated solutions across the baselines)
-    reference_front = load_front(
-        RESULTS_PATH / "reference-front.csv"
-    )
-    normalized_reference_front = normalize_front(reference_front)
+    normalized_reference_front = normalize_front(load_front(reference_path))
 
     # Joint-optimization Pareto front
-    joint_front = load_front(
-        RESULTS_PATH / "R2" / "final_pareto_front.csv"
-    )
-    normalized_joint_front = normalize_front(joint_front)
+    normalized_joint_front = normalize_front(load_front(joint_path))
 
     # Model-optimization Pareto front
-    model_front = load_front(
-        RESULTS_PATH / "B1" / "final_pareto_front_b1.csv"
-    )
-    normalized_model_front = normalize_front(model_front)
+    normalized_model_front = normalize_front(load_front(model_path))
 
     # Cloud-optimization Pareto front
-    cloud_front = load_front(
-        RESULTS_PATH / "B2" / "final_pareto_front_b2.csv"
-    )
-    normalized_cloud_front = normalize_front(cloud_front)
+    normalized_cloud_front = normalize_front(load_front(cloud_path))
 
     # Practitioner baseline Pareto front
-    practitioner_front = load_front(
-        RESULTS_PATH / "practitioner_baseline_aws" / "efs-based" / "final_pareto_front_pb.csv"
-    )
-    normalized_practitioner_front = normalize_front(practitioner_front)
+    normalized_practitioner_front = normalize_front(load_front(practitioner_path))
 
     # Initialise both indicators once against the (normalised) reference front
     ind_igd = IGD(normalized_reference_front)
@@ -64,4 +67,8 @@ def compute_igd() -> None:
 
 
 if __name__ == "__main__":
-    compute_igd()
+    args = build_front_parser(
+        "Compute IGD and IGD+ indicators for each Pareto front.", with_reference=True
+    ).parse_args()
+    apply_worst_bounds(args)
+    compute_igd(args.reference, args.joint, args.model, args.cloud, args.practitioner)

@@ -1,10 +1,26 @@
+from pathlib import Path
+
 from pymoo.indicators.hv import HV
 
 import numpy as np
-from common import normalize_front, load_front, RESULTS_PATH
+from common import (
+    normalize_front,
+    load_front,
+    build_front_parser,
+    apply_worst_bounds,
+    DEFAULT_JOINT_FRONT,
+    DEFAULT_MODEL_FRONT,
+    DEFAULT_CLOUD_FRONT,
+    DEFAULT_PRACTITIONER_FRONT,
+)
 
 
-def compute_hypervolume() -> None:
+def compute_hypervolume(
+    joint_path: Path = DEFAULT_JOINT_FRONT,
+    model_path: Path = DEFAULT_MODEL_FRONT,
+    cloud_path: Path = DEFAULT_CLOUD_FRONT,
+    practitioner_path: Path = DEFAULT_PRACTITIONER_FRONT,
+) -> None:
     """Compute and print the Hypervolume (HV) indicator for each Pareto front.
 
     All fronts are normalised to [0, 1]^3 before evaluation.  The reference
@@ -12,35 +28,23 @@ def compute_hypervolume() -> None:
     values in normalised space.
 
     Fronts evaluated:
-    - Joint optimisation  (R2)
-    - Model-only baseline (B1)
-    - Cloud-only baseline (B2)
-    - Practitioner baseline (efs-based)
+    - Joint optimisation  (default: R2)
+    - Model-only baseline (default: B1)
+    - Cloud-only baseline (default: B2)
+    - Practitioner baseline (default: efs-based)
     """
     # Joint-optimization Pareto front
-    joint_front = load_front(
-        RESULTS_PATH / "R2" / "final_pareto_front.csv"
-    )
-    normalized_joint_front = normalize_front(joint_front)
+    normalized_joint_front = normalize_front(load_front(joint_path))
     print("Normalized Joint Front:", normalized_joint_front)
 
     # Model-optimization Pareto front
-    model_front = load_front(
-        RESULTS_PATH / "B1" / "final_pareto_front_b1.csv"
-    )
-    normalized_model_front = normalize_front(model_front)
+    normalized_model_front = normalize_front(load_front(model_path))
 
     # Cloud-optimization Pareto front
-    cloud_front = load_front(
-        RESULTS_PATH / "B2" / "final_pareto_front_b2.csv"
-    )
-    normalized_cloud_front = normalize_front(cloud_front)
+    normalized_cloud_front = normalize_front(load_front(cloud_path))
 
     # Practitioner baseline Pareto front
-    practitioner_front = load_front(
-        RESULTS_PATH / "practitioner_baseline_aws" / "efs-based" / "final_pareto_front_pb.csv"
-    )
-    normalized_practitioner_front = normalize_front(practitioner_front)
+    normalized_practitioner_front = normalize_front(load_front(practitioner_path))
 
     # Initialise HV indicator; ref_point anchors the dominated-volume calculation
     ind_hv = HV(ref_point=np.array([0.000, 1.000, 1.000]))
@@ -52,5 +56,8 @@ def compute_hypervolume() -> None:
 
 
 if __name__ == "__main__":
-    compute_hypervolume()
-
+    args = build_front_parser(
+        "Compute the Hypervolume indicator for each Pareto front.", with_reference=False
+    ).parse_args()
+    apply_worst_bounds(args)
+    compute_hypervolume(args.joint, args.model, args.cloud, args.practitioner)
