@@ -170,7 +170,8 @@ docker run --rm -it ^
   -v "%cd%\logs:/app/logs" ^
   -v "%cd%\results:/app/results" ^
   sdg-optimizer:latest lhs-sampler --provider AWS --n-samples 76 --seed 550284 --output-dir logs/lhs/R2
-
+```
+```bat
 :: Start the joint optimization
 docker run --rm -it ^
   -v "%cd%\logs:/app/logs" ^
@@ -186,7 +187,8 @@ docker run --rm -it ^
     --bar-C 1.5 ^
     --bar-T 2276 ^
     --duplicates-reproducibility true
-
+```
+```bat
 :: Resume the optimization from a checkpoint and the evaluated candidates
 docker run --rm -it ^
   -v "%cd%\logs:/app/logs" ^
