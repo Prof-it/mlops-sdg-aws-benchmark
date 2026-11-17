@@ -1,3 +1,4 @@
+import argparse
 import os
 
 import numpy as np
@@ -39,5 +40,12 @@ def run_cost_sensitivity_analysis(csv_path: str = CSV_PATH) -> None:
 
 
 if __name__ == "__main__":
-    run_cost_sensitivity_analysis()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--csv-path",
+        default=CSV_PATH,
+        help="Path to the semicolon-separated CSV file (default: %(default)s)",
+    )
+    args = parser.parse_args()
+    run_cost_sensitivity_analysis(args.csv_path)
 

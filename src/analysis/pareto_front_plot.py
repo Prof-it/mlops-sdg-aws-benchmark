@@ -1,3 +1,4 @@
+import argparse
 from pathlib import Path
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -180,11 +181,18 @@ def plot_pareto_front_2d_projections(
     plt.close()
 
 
-def main():
+ROOT_DIR = Path(__file__).resolve().parent.parent.parent
+DEFAULT_PARETO_FRONT_CSV = ROOT_DIR / "results" / "R2" / "final_pareto_front.csv"
+DEFAULT_OUTPUT_DIR = ROOT_DIR / "data"
+
+
+def main(
+    pareto_front_csv: Path | str = DEFAULT_PARETO_FRONT_CSV,
+    output_dir: Path | str = DEFAULT_OUTPUT_DIR,
+):
     """Main entry point: load Pareto front and generate plots."""
-    # Configuration
-    pareto_front_csv = Path(__file__).resolve().parent.parent.parent / "results" / "R2" / "final_pareto_front.csv"
-    output_dir = Path(__file__).resolve().parent.parent.parent / "data"
+    pareto_front_csv = Path(pareto_front_csv)
+    output_dir = Path(output_dir)
     
     # Check if file exists
     if not pareto_front_csv.exists():
@@ -223,4 +231,16 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description="Plot the Pareto front from a CSV file.")
+    parser.add_argument(
+        "--csv-path",
+        default=DEFAULT_PARETO_FRONT_CSV,
+        help="Path to the Pareto front CSV file (default: %(default)s)",
+    )
+    parser.add_argument(
+        "--output-dir",
+        default=DEFAULT_OUTPUT_DIR,
+        help="Directory where plots are saved (default: %(default)s)",
+    )
+    args = parser.parse_args()
+    main(args.csv_path, args.output_dir)
