@@ -456,6 +456,31 @@ The outputs of the pipeline executions, from which objective values are extracte
 ### 6.1. Re-analysis
 The reported results can be re-analyzed from the recorded measurements and outputs on any platform.
 
+The following tables map each table and figure in the paper and in Additional file 1 to the script and the inputs that produce it. Paths are relative to the repository root; parameters not listed use the script defaults.
+
+**Paper**
+
+|Table / Figure|Script|Input parameters / constants|
+|---|---|---|
+|Table 2|`src/analysis/set-level-metrics/hypervolume.py`<br>`src/analysis/set-level-metrics/epsilon_indicator.py`<br>`src/analysis/set-level-metrics/inverted_generational_distance.py`|Default inputs.|
+|Table 3|`src/analysis/set-level-metrics/hypervolume.py`|Pareto sets of Sections 2.3, 3.3, 4.3 and 5, using the SD-based lower and upper bound values.<br>Upper bound:<br>`--joint results/R2/upper_bound_pareto_front.csv`<br>`--cloud results/B2/upper_bound_pareto_front.csv`<br>`--model results/B1/upper_bound_pareto_front.csv`<br>`--practitioner results/practitioner_baseline_aws/efs-based/upper_bound_pareto_front.csv`<br>Lower bound:<br>`--joint results/R2/lower_bound_pareto_front.csv`<br>`--cloud results/B2/lower_bound_pareto_front.csv`<br>`--model results/B1/lower_bound_pareto_front.csv`<br>`--practitioner results/practitioner_baseline_aws/efs-based/lower_bound_pareto_front.csv`|
+|Table 4|`src/analysis/set-level-metrics/hypervolume.py`<br>`src/analysis/set-level-metrics/epsilon_indicator.py`<br>`src/analysis/set-level-metrics/inverted_generational_distance.py`|Pareto sets of Sections 2.3, 3.3, 4.3 and 5, using the average _accuracy_ and, in three repetitions, the _runtime_ and _cost_ of each validation run. Pass the extracted Pareto sets with:<br>`--joint <pareto_set>.csv`<br>`--model <pareto_set>.csv`<br>`--cloud <pareto_set>.csv`<br>`--practitioner <pareto_set>.csv`|
+|Table 5|`src/analysis/set-level-metrics/hypervolume.py`|`--worst-accuracy 0.319`<br>`--worst-runtime 2276`<br>`--worst-cost 1.5`|
+|Figure 2|`src/analysis/pareto_front_plot.py`|Pareto set of Section 2.3 using the first-run values:<br>`--csv-path results/R2/first_run_pareto_front.csv`|
+|Figure 3|`src/sae/main.py`|Output of the optimization process; reproducibility parameters in [running_optimization_processes.md](running_optimization_processes.md).|
+|Table 7|`src/analysis/surrogate_model/evaluate_random_forest_surrogate.py`|Initial LHS: default inputs.<br>All cloud-evaluated candidates:<br>`--csv-path src/analysis/surrogate_model/joint_optimization_data.csv`|
+|Table 8|`src/analysis/surrogate_model/evaluate_random_forest_surrogate.py`|Joint: `--csv-path src/analysis/surrogate_model/joint_optimization_data.csv`<br>Model-only: `--csv-path src/analysis/surrogate_model/model_only_optimization_data.csv`<br>Cloud-only: `--csv-path src/analysis/surrogate_model/cloud_only_optimization_data.csv`|
+|Table 13|`src/analysis/cost_sensitivity_analysis/cost_sensitivity_analysis.py`|Default inputs.|
+|Table 14|`src/analysis/cost_sensitivity_analysis/cost_sensitivity_analysis.py`|`--csv-path src/analysis/cost_sensitivity_analysis/cost_estimate-validation.csv`|
+
+**Additional file 1**
+
+|Table / Figure|Script|Input parameters / constants|
+|---|---|---|
+|Fig. S8|`src/sae/main.py`|Output of the joint optimization process; reproducibility parameters in [running_optimization_processes.md](running_optimization_processes.md).|
+|Fig. S9|`src/sae/main.py`|Output of the model-only optimization process; reproducibility parameters in [running_optimization_processes.md](running_optimization_processes.md).|
+|Fig. S10|`src/sae/main.py`|Output of the joint optimization process; reproducibility parameters in [running_optimization_processes.md](running_optimization_processes.md).|
+
 ### 6.2. Trajectory replay
 The optimization trajectories can be replayed exactly only on the reference platform and, for the joint optimization, with the manual interventions described in Section 2.4. The paper results and the outputs in this document were generated on the following reference environment:
 
