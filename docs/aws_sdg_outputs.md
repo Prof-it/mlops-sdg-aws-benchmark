@@ -526,7 +526,7 @@ The images used in the experiments were originally hosted in the IU account and 
 | 2026.07.01.2 | sha256:ffe355c434affc4309a1dc441368f9fecbfe2a5d6ddd95345b49744498f95570 | 2026-07-01 | Validation repetitions |
 | 2026.05.16.2 | sha256:aba447a07a3965a1a24eebdae67ccdde51f3ba94a8ba09ce13ce1c1dc6623c01 | 2026-05-16 | B1 B2 R2 Practitioner baseline |
 
-Evaluator images of the preliminary analysis are no more available.
+Evaluator images of the preliminary analysis are no more available. The preliminary analysis only informed the search-space revision and does not enter any reported comparison.
 
 **synthetic-dataset-generator**
 
