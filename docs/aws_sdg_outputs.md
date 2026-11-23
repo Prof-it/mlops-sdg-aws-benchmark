@@ -264,7 +264,7 @@ The following configurations and objectives constitute the final Pareto set obta
 
 From this set, the set-level metrics reported in Section "_Comparative performance of joint configuration search_" of the paper are derived.
 
-_Accuracy_, _runtime_, and _cost_ are reported as averages over three executions using different generator seeds and COCO class/prompt sets, following the repeated-experiment procedure described in Section "_Comparative evaluation_" of the paper. The class-specific prompts are reported in Section "_Supplementary material_" of the Additional file 1.
+_Accuracy_, _runtime_, and _cost_ are reported as averages over three executions using different generator seeds and COCO class/prompt sets, following the repeated-experiment procedure described in Section "_Comparative evaluation_" of the paper. The class-specific prompts are reported in Section "_Additional results_" of the Additional file 1.
 
 Strikethrough records are removed from the final Pareto set because, after averaging their values across repeated validations (although the original Pareto set was constructed from first-run values), they either violated the constraints or became dominated solutions within the same set.
 
@@ -360,7 +360,7 @@ The following configurations and objectives constitute the final Pareto set obta
 
 From this set, the set-level metrics reported in Section "_Comparative performance of joint configuration search_" of the paper are derived.
 
-_Accuracy_, _runtime_, and _cost_ are reported as averages over three executions using different generator seeds and COCO class/prompt sets, following the repeated-experiment procedure described in Section "_Comparative evaluation_" of the paper. The class-specific prompts are reported in Section "Supplementary material" of the Additional file 1.
+_Accuracy_, _runtime_, and _cost_ are reported as averages over three executions using different generator seeds and COCO class/prompt sets, following the repeated-experiment procedure described in Section "_Comparative evaluation_" of the paper. The class-specific prompts are reported in Section "Additional results" of the Additional file 1.
 
 Strikethrough records are removed from the final Pareto set because, after averaging their values across repeated validations (although the original Pareto set was constructed from first-run values), they either violated the constraints or became dominated solutions within the same set.
 
@@ -429,7 +429,7 @@ The following configurations and objectives constitute the final Pareto set obta
 
 From this set, the set-level metrics reported in Section "_Comparative performance of joint configuration search_" of the paper are derived.
 
-_Accuracy_, _runtime_, and _cost_ are reported as averages over three executions using different generator seeds and COCO class/prompt sets, following the repeated-experiment procedure described in Section "_Comparative evaluation_" of the paper. The class-specific prompts are reported in Section "Supplementary material" of the Additional file 1.
+_Accuracy_, _runtime_, and _cost_ are reported as averages over three executions using different generator seeds and COCO class/prompt sets, following the repeated-experiment procedure described in Section "_Comparative evaluation_" of the paper. The class-specific prompts are reported in Section "Additional results" of the Additional file 1.
 
 Strikethrough records are removed from the final Pareto set because, after averaging their values across repeated validations (although the original Pareto set was constructed from first-run values), they either violated the constraints or became dominated solutions within the same set.
 
@@ -443,7 +443,7 @@ The outputs of the pipeline executions, from which objective values are extracte
 25|512|Euler|100|8|1|g5.2xlarge|4|2|g6.xlarge|4|EFS bursting|0.378 ± 0.057|1172.073 ± 23.733|1.026 ± 0.037|0.408|1196.030|1.001|0.413|1171.620|1.068|0.312|1148.570|1.008||180|
 
 ## 5. Practitioner baseline
-The following table reports the average _accuracy_, _runtime_, and _cost_ of the Practitioner baseline over three executions using different generator seeds, COCO classes, and prompts, as described in _Comparative evaluation_" of the paper. The class-specific prompts are reported in Section "Supplementary material" of the Additional file 1.
+The following table reports the average _accuracy_, _runtime_, and _cost_ of the Practitioner baseline over three executions using different generator seeds, COCO classes, and prompts, as described in _Comparative evaluation_" of the paper. The class-specific prompts are reported in Section "Additional results" of the Additional file 1.
 
 The outputs of the pipeline executions, from which objective values are extracted, are available in `/results/practitioner_baseline_aws`.
 
