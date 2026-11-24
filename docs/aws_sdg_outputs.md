@@ -474,6 +474,7 @@ The following tables map each table and figure in the paper and in Additional fi
 |Table 11|`src/analysis/executions_mapping/repeated_configuration_sensisivity.py`|Sampled: Default input.<br>Practitioner baseline: `--results-dir results/practitioner_baseline_aws/efs-based/e3-repeats`
 |Table 13|`src/analysis/cost_sensitivity_analysis/cost_sensitivity_analysis.py`|Default inputs.|
 |Table 14|`src/analysis/cost_sensitivity_analysis/cost_sensitivity_analysis.py`|`--csv-path src/analysis/cost_sensitivity_analysis/cost_estimate-validation.csv`|
+|Table 15|`src/analysis/executions_mapping/reference_points.py`|Default inputs.|
 
 **Additional file 1**
 
