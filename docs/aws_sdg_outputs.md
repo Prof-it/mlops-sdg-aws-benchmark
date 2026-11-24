@@ -520,10 +520,11 @@ The images used in the experiments were originally hosted in the IU account and 
 
 | Tag | Digest | Build date | Covered runs (configurations in /results) |
 | :---- | :---- | :---- | :---- |
-| 2026.09.01 | sha256:bb39a31dc949570359559b60d9a1fa940587953e958d7d5903d3e03e884d67c6 | 2026-09-01 | Validation repetitions E3 |
+| 2026.09.01 | sha256:bb39a31dc949570359559b60d9a1fa940587953e958d7d5903d3e03e884d67c6 | 2026-09-01 | Validation repetitions B1 |
 | setup-1.1 | sha256:afdbd10127d2e81ad9c664d9cdbdea3848e2d381f7937d19df0f49a01a334ff2 | 2026-07-11 | E1 E2 E3 R2 |
 | setup-3.1 | sha256:df8186d0856ffe01c95295a34654fb35d2011aa49afb1c8a2026912f32723b0b | 2026-07-04 | Validation repetitions |
 | 2026.07.01.2 | sha256:ffe355c434affc4309a1dc441368f9fecbfe2a5d6ddd95345b49744498f95570 | 2026-07-01 | Validation repetitions |
+| 2026.06.27.2 | 3f140b60eeb2c09eb611db7f9b73f22fcf3cf6add3ad78517cfb649e715686e0 | 2026-07-04 | Validation repetitions |
 | 2026.05.16.2 | sha256:aba447a07a3965a1a24eebdae67ccdde51f3ba94a8ba09ce13ce1c1dc6623c01 | 2026-05-16 | B1 B2 R2 Practitioner baseline |
 
 Evaluator images of the preliminary analysis are no more available. The preliminary analysis only informed the search-space revision and does not enter any reported comparison.
@@ -532,7 +533,7 @@ Evaluator images of the preliminary analysis are no more available. The prelimin
 
 | Tag | Digest | Build date | Covered runs (configurations in /results) |
 | :---- | :---- | :---- | :---- |
-| 2026.09.01   | sha256:5b782737674cbd339f636bf882e212db04c3da6a2e7850aa18ac403ea4d01eb0 | 2026-09-01 | E3 |
+| 2026.09.01   | sha256:5b782737674cbd339f636bf882e212db04c3da6a2e7850aa18ac403ea4d01eb0 | 2026-09-01 | Validation repetitions B1 |
 | setup-3.1 | sha256:8cb3471a5023665f73726bf6e62e6584ec40a23aa7a33b8d529838613ff59159 | 2026-07-11 | Validation repetitions |
 | setup-1.1   | sha256:2b896fd91db7994d674406d8f8c6fb032b117416df00ecced99bae2ec2d5b076 | 2026-07-11 | E1 E2 E3 R2 |
 | 2026.06.27.2    | sha256:46a4afb4edd73a9ac8b6d42197e2f39189e186231a41811aa43206ac51e24eb6 | 2026-07-04 | Validation repetitions |
@@ -540,6 +541,36 @@ Evaluator images of the preliminary analysis are no more available. The prelimin
 | 2026.05.14.4   | sha256:e2aa9c0e16f3bda2eb28c205328b03e40660142006623a46525a264f78d3729e | 2026-05-14 | B1 B2 R2 Practitioner baseline |
 
 Generator images of the preliminary analysis are no more available.
+
+**Executions per image version and experiment**
+
+The tables below report, for each experiment folder in /results, the number of executions performed with each image version. The counts can be checked by running `python src/analysis/executions_mapping/summarize_image_version.py R2 B1 B2 E1 E2 E3 practitioner_baseline_aws/efs-based`.
+
+Generator image
+
+| Image tag | B1 | B2 | R2 | Practitioner | E1 | E2 | E3 |
+| :---- | ----: | ----: | ----: | ----: | ----: | ----: | ----: |
+| 2026.09.01 | 3 | | | | | | |
+| setup-3.1 | | | 6 | | | | |
+| setup-1.1 | | | 13 | | 6 | 4 | 1 |
+| 2026.07.01.1 | 2 | 4 | 31 | 1 | | | |
+| 2026.06.27.2 | 2 | 4 | 26 | 1 | | | |
+| 2026.05.14.4 | 29 | 33 | 101 | 1 | | | |
+| **Total** | 36 | 41 | 177 | 3 | 6 | 4 | 1 |
+
+Evaluator image
+
+| Image tag | B1 | B2 | R2 | Practitioner | E1 | E2 | E3 |
+| :---- | ----: | ----: | ----: | ----: | ----: | ----: | ----: |
+| 2026.09.01 | 3 | | | | | | |
+| setup-3.1 | | | 6 | | | | |
+| setup-1.1 | | | 13 | | 6 | 4 | 1 |
+| 2026.07.01.2 | 2 | 4 | 31 | 1 | | | |
+| 2026.06.27.2 | 2 | 4 | 26 | 1 | | | |
+| 2026.05.16.2 | 29 | 33 | 101 | 1 | | | |
+| **Total** | 36 | 41 | 177 | 3 | 6 | 4 | 1 |
+
+Generator and evaluator code differ between the builds only by refactoring (classes parametrised, renaming). Training, testing, seeds and prompts are unchanged.
 
 **Evaluator library versions**
 
