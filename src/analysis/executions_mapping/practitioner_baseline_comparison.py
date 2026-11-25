@@ -12,6 +12,7 @@ Metrics are extracted as in AwsSdgCloudRunner.__read_bucket_results:
 Usage:
     python practitioner_baseline_comparison.py
     python practitioner_baseline_comparison.py --results-dir results
+    python practitioner_baseline_comparison.py --record-name R2 --record-config <config_folder_name>
 """
 import argparse
 import json
@@ -26,15 +27,20 @@ BASELINE_DIRS = [
     "practitioner_baseline_aws/efs-based/repeat-3",
 ]
 
-R2_CONFIG = (
+DEFAULT_RECORD_NAME = "R2"
+DEFAULT_RECORD_CONFIG = (
     "pipeline_template_steps10_res512_sched2_nimgs75_gvcpus8_ggpu2"
     "_evcpus8_egpu0_compute1_stype1_feasible1"
 )
-R2_DIRS = [
-    f"R2/observations/{R2_CONFIG}",
-    f"R2/repeated_observations/2/{R2_CONFIG}",
-    f"R2/repeated_observations/3/{R2_CONFIG}",
-]
+
+
+def record_dirs(name: str, config: str) -> list[str]:
+    """Directories of the three executions of configuration `config` in experiment `name`."""
+    return [
+        f"{name}/observations/{config}",
+        f"{name}/repeated_observations/2/{config}",
+        f"{name}/repeated_observations/3/{config}",
+    ]
 
 # Constant corrections applied to every execution of a group, in case a fixed
 # amount of time (seconds) or cost (USD) must be subtracted. 0 = no correction.
@@ -75,13 +81,20 @@ def load_group(results_dir: Path, dirs: list[str], runtime_offset: float, cost_o
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--results-dir", type=Path, default=DEFAULT_RESULTS_DIR)
+    ap.add_argument("--record-name", default=DEFAULT_RECORD_NAME,
+                    help="Experiment folder under the results dir holding the record (default: %(default)s)")
+    ap.add_argument("--record-config", default=DEFAULT_RECORD_CONFIG,
+                    help="Configuration folder name of the record to compare (default: the R2 recommended one)")
     args = ap.parse_args()
 
     groups = {
         "Practitioner baseline": load_group(
             args.results_dir, BASELINE_DIRS, BASELINE_RUNTIME_OFFSET_S, BASELINE_COST_OFFSET_USD
         ),
-        "R2": load_group(args.results_dir, R2_DIRS, R2_RUNTIME_OFFSET_S, R2_COST_OFFSET_USD),
+        args.record_name: load_group(
+            args.results_dir, record_dirs(args.record_name, args.record_config),
+            R2_RUNTIME_OFFSET_S, R2_COST_OFFSET_USD,
+        ),
     }
 
     cols = [f"{m.replace('_min', '')} ({UNITS[m]})" for m in METRICS]
