@@ -472,6 +472,7 @@ The following tables map each table and figure in the paper and in Additional fi
 |Table 7|`src/analysis/surrogate_model/evaluate_random_forest_surrogate.py`|Initial LHS: default inputs.<br>All cloud-evaluated candidates:<br>`--csv-path src/analysis/surrogate_model/joint_optimization_data.csv`|
 |Table 8|`src/analysis/surrogate_model/evaluate_random_forest_surrogate.py`|Joint: `--csv-path src/analysis/surrogate_model/joint_optimization_data.csv`<br>Model-only: `--csv-path src/analysis/surrogate_model/model_only_optimization_data.csv`<br>Cloud-only: `--csv-path src/analysis/surrogate_model/cloud_only_optimization_data.csv`|
 |Table 11|`src/analysis/executions_mapping/repeated_configuration_sensisivity.py`|Sampled: Default input.<br>Practitioner baseline: `--results-dir results/practitioner_baseline_aws/efs-based/e3-repeats`
+|Table 12|`src/analysis/executions_mapping/accuracy_sensitivity_analysis.py`|Default inputs.|
 |Table 13|`src/analysis/cost_sensitivity_analysis/cost_sensitivity_analysis.py`|Default inputs.|
 |Table 14|`src/analysis/cost_sensitivity_analysis/cost_sensitivity_analysis.py`|`--csv-path src/analysis/cost_sensitivity_analysis/cost_estimate-validation.csv`|
 |Table 15|`src/analysis/executions_mapping/reference_points.py`|Default inputs.|
