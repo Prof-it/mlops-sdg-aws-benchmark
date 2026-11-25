@@ -482,6 +482,8 @@ The following tables map each table and figure in the paper and in Additional fi
 
 |Table / Figure|Script|Input parameters / constants|
 |---|---|---|
+|Table S3-S4|`src/analysis/conceptual_mechanism_analysis/workload_dependent_parallelization.py`|Default inputs.|
+|Table S5|`src/analysis/conceptual_mechanism_analysis/resolution_storage_performance.py`|Default inputs.|
 |Fig. S8|`src/sae/main.py`|Output of the joint optimization process; reproducibility parameters in [running_optimization_processes.md](running_optimization_processes.md).|
 |Fig. S9|`src/sae/main.py`|Output of the model-only optimization process; reproducibility parameters in [running_optimization_processes.md](running_optimization_processes.md).|
 |Fig. S10|`src/sae/main.py`|Output of the joint optimization process; reproducibility parameters in [running_optimization_processes.md](running_optimization_processes.md).|
