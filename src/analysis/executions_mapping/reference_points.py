@@ -2,9 +2,9 @@
 
 Recursively scans each source folder for executions, i.e. directories holding
 both eval_metrics.json and runtime-cost-metrics.json (initial, candidate and
-repeated observations are all included). It then prints, across all sources,
-the best and worst value of each objective together with the configuration
-(and source) that produced it.
+repeated/validation observations are all included). It then prints, across all
+sources, the best and worst value of each objective together with the
+configuration (and source) that produced it.
 
 Metrics are extracted as in AwsSdgCloudRunner.__read_bucket_results:
     accuracy = eval_metrics.json            -> test.mAP.mAP           (higher is better)
@@ -92,6 +92,12 @@ def main():
     if not all_executions:
         print("no executions found")
         return
+
+    print(
+        f"Reference points from all {len(all_executions)} measurements of the four compared strategies\n"
+        f"({', '.join(SOURCES)}), including the validation repetitions.\n"
+        "Excluded: preliminary analysis (R1) and controlled experiments E1-E3.\n"
+    )
     for metric, (best, worst) in extremes(all_executions).items():
         unit = METRICS[metric][0]
         for label, e in (("best", best), ("worst", worst)):

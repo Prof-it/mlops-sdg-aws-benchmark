@@ -8,7 +8,7 @@ from sae.generation_manager.generation_manager import Individual
 
 IDEAL_ACCURACY = 0.467
 IDEAL_RUNTIME  = 728.52
-IDEAL_COST     = 0.2260
+IDEAL_COST     = 0.1960
 WORST_ACCURACY = 0.2110
 WORST_RUNTIME  = 8852.77
 WORST_COST     = 9.3070

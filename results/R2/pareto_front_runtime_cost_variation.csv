@@ -1,0 +1,15 @@
+num_inference_steps,resolution,scheduler_ix,scheduler,num_generated_images,generator_vcpus,generator_gpu_type,generator_instance,evaluator_vcpus,evaluator_gpu_type,evaluator_instance,compute_units,storage_ix,storage_type,mean_accuracy,runtime_1,runtime_2,runtime_3,cost_1,cost_2,cost_3
+10,640,2,DPM,75,16,3,g6e.4xlarge,16,3,g6e.4xlarge,1,1,EBS gp3,0.358,1048.65,1070.29,1071.55,1.187,1.211,1.212
+25,512,0,Euler,100,8,1,g5.2xlarge,4,2,g6.xlarge,2,3,EFS bursting,0.378,1292,1353.91,1302.14,0.731,0.731,0.733
+10,512,2,DPM,50,8,0,g4dn.2xlarge,4,2,g6.xlarge,1,2,EBS io2,0.344,1047.76,1060.58,1046.22,0.628,0.635,0.627
+10,640,2,DPM,50,4,3,g6e.xlarge,16,0,g4dn.4xlarge,1,1,EBS gp3,0.329,955.81,964.93,985.21,0.548,0.552,0.565
+10,512,2,DPM,75,4,0,g4dn.xlarge,8,0,g4dn.2xlarge,1,1,EBS gp3,0.35,1542.45,1520.85,1486.17,0.352,0.347,0.341
+10,512,2,DPM,50,4,0,g4dn.xlarge,4,0,g4dn.xlarge,1,1,EBS gp3,0.338,1167.89,1265.1,1130.25,0.231,0.238,0.224
+10,640,2,DPM,100,4,3,g6e.xlarge,8,0,g4dn.2xlarge,1,1,EBS gp3,0.377,1606.76,1570.79,1613.45,0.671,0.661,0.674
+10,512,2,DPM,75,4,3,g6e.xlarge,8,0,g4dn.2xlarge,1,1,EBS gp3,0.368,1136.23,1137.69,1083.78,0.498,0.498,0.501
+10,512,2,DPM,75,8,2,g6.2xlarge,8,0,g4dn.2xlarge,1,1,EBS gp3,0.362,1215.34,1189.45,1193.07,0.393,0.385,0.387
+10,512,2,DPM,75,8,2,g6.2xlarge,16,3,g6e.4xlarge,4,3,EFS bursting,0.328,909.57,913.81,909.63,1.094,1.099,1.092
+10,512,0,Euler,100,8,1,g5.2xlarge,4,3,g6e.xlarge,4,3,EFS bursting,0.391,1094.93,1086.26,1143.28,1.076,1.16,1.109
+10,512,2,DPM,75,8,2,g6.2xlarge,8,3,g6e.2xlarge,4,3,EFS bursting,0.328,949.67,973.64,955.92,0.997,0.99,0.96
+10,512,0,Euler,75,16,2,g6.4xlarge,16,3,g6e.4xlarge,4,3,EFS bursting,0.355,900.19,935.5,959.86,1.228,1.327,1.233
+10,512,0,Euler,100,8,1,g5.2xlarge,4,2,g6.xlarge,4,3,EFS bursting,0.386,1115.62,1100.38,1093.25,0.86,0.852,0.912
