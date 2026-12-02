@@ -1,5 +1,7 @@
+"""Permutation importance analysis for the three SAE objectives using Random Forests."""
 from pathlib import Path
 import argparse
+
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -7,68 +9,21 @@ import seaborn as sns
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.inspection import permutation_importance
 from sklearn.model_selection import train_test_split
-from preliminary_aws_sdg_configuration_set import PreliminaryAwsSdgConfigurationSet
-
-from sae.generation_manager.generation_manager import Individual
 
 RAW_FEATURE_NAMES = [
-    "steps", "resolution", "scheduler",
-    "generator_instance_type", "evaluator_instance_type",
-    "compute", "storage", "num_generated_images",
+    "num_inference_steps", "resolution", "scheduler",
+    "generator_instance_type", "evaluator_instance_type", "pricing_strategy",
+    "compute_units", "storage_type", "num_generated_images",
 ]
 
 
 K = 100  # number of trees
 
 
-def _individual_to_raw(ind: Individual) -> np.ndarray:
-    """Return a 10-element integer-index vector for one individual."""
-    cfg = ind.config
-    cls = type(cfg)
-    return np.array([
-        float(cls.get_dimensions()["num_inference_steps"].index(cfg.get_num_inference_steps())),
-        float(cls.get_dimensions()["resolution"].index(cfg.get_resolution())),
-        float(cls.get_dimensions()["scheduler"].index(cfg._scheduler)),
-        float(cfg._generator_gpu_type),
-        float(cfg._evaluator_gpu_type),
-        float(cls.get_dimensions()["compute_units"].index(cfg.get_compute_units())),
-        float(cfg._storage_type),
-        float(cls.get_dimensions()["num_generated_images"].index(cfg.get_num_generated_images())),
-    ])
-
-
-def load_individuals(csv_path: Path) -> list[Individual]:
+def load_samples(csv_path: Path) -> pd.DataFrame:
     df = pd.read_csv(csv_path)
-    individuals = []
-    for _, row in df.iterrows():
-        config = PreliminaryAwsSdgConfigurationSet(**{k: v for k, v in row.to_dict().items() if k in PreliminaryAwsSdgConfigurationSet.get_dimensions().keys()})
-        if config.compute_feasibility() and pd.notna(row.get("accuracy")):
-            individuals.append(Individual(
-                config=config,
-                accuracy=float(row["accuracy"]),
-                runtime=float(row["runtime"]),
-                cost=float(row["cost"])
-            ))
-    return individuals
-
-
-def _plot_std_importance(importances: np.ndarray, feature_names: list, title: str, out_path: Path) -> None:
-    order = importances.argsort()[::-1]
-    names = [feature_names[i] for i in order]
-
-    fig, ax = plt.subplots(figsize=(7, 5))
-    ax.barh(
-        names[::-1],
-        importances[order][::-1],
-        align="center",
-    )
-    ax.set_xlabel("Mean decrease in impurity (MDI)")
-    ax.set_title(title)
-    fig.tight_layout()
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_path, dpi=150)
-    plt.close(fig)
-    print(f"Saved: {out_path}")
+    feasible = df["feasible"].astype(str).str.upper() == "TRUE"
+    return df[feasible & df["accuracy"].notna()].reset_index(drop=True)
 
 
 def _plot_importance(result, feature_names: list, title: str, out_path: Path) -> None:
@@ -95,13 +50,13 @@ def _plot_importance(result, feature_names: list, title: str, out_path: Path) ->
 
 
 def main(csv_path: Path, random_state: int) -> None:
-    individuals = load_individuals(csv_path)
-    print(f"Loaded {len(individuals)} feasible individuals with known objectives.")
+    df = load_samples(csv_path)
+    print(f"Loaded {len(df)} feasible samples with known objectives.")
 
-    X = np.array([_individual_to_raw(ind) for ind in individuals])
-    y_acc  = np.array([ind.accuracy for ind in individuals])
-    y_run  = np.log1p(np.maximum(0.0, [ind.runtime for ind in individuals]))
-    y_cost = np.log1p(np.maximum(0.0, [ind.cost    for ind in individuals]))
+    X = df[RAW_FEATURE_NAMES].to_numpy(dtype=float)
+    y_acc  = df["accuracy"].to_numpy(dtype=float)
+    y_run  = np.log1p(np.maximum(0.0, df["runtime"].to_numpy(dtype=float)))
+    y_cost = np.log1p(np.maximum(0.0, df["cost"].to_numpy(dtype=float)))
 
     X_train, X_val, y_acc_tr, y_acc_val, y_run_tr, y_run_val, y_cost_tr, y_cost_val = (
         train_test_split(X, y_acc, y_run, y_cost, test_size=0.3, random_state=random_state)
@@ -119,21 +74,8 @@ def main(csv_path: Path, random_state: int) -> None:
         rf = RandomForestRegressor(n_estimators=K, random_state=random_state)
         rf.fit(X_train, y_tr)
 
-        std_imp = rf.feature_importances_
-        print("  Standard (MDI) feature importances:")
-        for i in std_imp.argsort()[::-1]:
-            print(f"  {RAW_FEATURE_NAMES[i]:<20}{std_imp[i]:.3f}")
-
-        _plot_std_importance(
-            std_imp,
-            RAW_FEATURE_NAMES,
-            title=f"Standard Importance (MDI) — {label}",
-            out_path=out_dir / f"standard_importance_{target}.png",
-        )
-
         r = permutation_importance(rf, X_val, y_val, n_repeats=30, random_state=random_state)
 
-        print("  Permutation feature importances:")
         for i in r.importances_mean.argsort()[::-1]:
             if r.importances_mean[i] - 2 * r.importances_std[i] > 0:
                 print(f"  {RAW_FEATURE_NAMES[i]:<20}"
@@ -160,7 +102,7 @@ def _plot_importance_by_resolution(
 ) -> None:
     RES_IDX = feature_names.index("resolution")
     res_indices = sorted(set(X_val[:, RES_IDX].astype(int)))
-    res_labels = [str(PreliminaryAwsSdgConfigurationSet.get_dimensions()["resolution"][i]) for i in res_indices]
+    res_labels = [str(r) for r in res_indices]
 
     res_results = []
     for res_idx_val in res_indices:
@@ -212,15 +154,17 @@ def _plot_importance_by_resolution(
 
 
 if __name__ == "__main__":
-    """
-    python src/analysis/permutation_importance.py
-    python src/analysis/permutation_importance.py --csv data/lhs_samples.csv
-    python src/analysis/permutation_importance.py --csv data/lhs_samples.csv --seed 0
-    """
     parser = argparse.ArgumentParser(description="Permutation importance for the SAE surrogate.")
     parser.add_argument("--csv", type=Path,
-                        default=Path(__file__).resolve().parent.parent.parent.parent / "results" / "R1" / "lhs_samples.csv",
+                        default=Path(__file__).resolve().parents[3] / "results" / "R1" / "lhs_samples.csv",
                         metavar="CSV")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
     main(args.csv, args.seed)
+
+
+"""
+python src/analysis/permutation_importance.py
+python src/analysis/permutation_importance.py --csv data/lhs_samples.csv
+python src/analysis/permutation_importance.py --csv data/lhs_samples.csv --seed 0
+"""
