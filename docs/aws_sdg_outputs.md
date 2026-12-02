@@ -460,7 +460,7 @@ The following tables map each table and figure in the paper and in Additional fi
 
 **Paper**
 
-|Table / Figure|Script|Input parameters / constants|
+|Table / Figure|Script|Parameters|
 |---|---|---|
 |Table 2|`src/analysis/set-level-metrics/hypervolume.py`<br>`src/analysis/set-level-metrics/epsilon_indicator.py`<br>`src/analysis/set-level-metrics/inverted_generational_distance.py`|Default inputs.|
 |Table 3|`src/analysis/set-level-metrics/hypervolume.py`|Pareto sets of Sections 2.3, 3.3, 4.3 and 5, using the SD-based lower and upper bound values.<br>Upper bound:<br>`--joint results/R2/upper_bound_pareto_front.csv`<br>`--cloud results/B2/upper_bound_pareto_front.csv`<br>`--model results/B1/upper_bound_pareto_front.csv`<br>`--practitioner results/practitioner_baseline_aws/efs-based/upper_bound_pareto_front.csv`<br>Lower bound:<br>`--joint results/R2/lower_bound_pareto_front.csv`<br>`--cloud results/B2/lower_bound_pareto_front.csv`<br>`--model results/B1/lower_bound_pareto_front.csv`<br>`--practitioner results/practitioner_baseline_aws/efs-based/lower_bound_pareto_front.csv`|
@@ -482,8 +482,10 @@ across the three repeated executions.|
 
 **Additional file 1**
 
-|Table / Figure|Script|Input parameters / constants|
+|Table / Figure|Script|Parameters|
 |---|---|---|
+|Fig. S1|`src/analysis/preliminary_analysis/preliminary_analysis.py`|`--objective accuracy`
+|Fig. S2|`src/analysis/preliminary_analysis/preliminary_analysis.py`|`--objective runtime`
 |Table S3-S4|`src/analysis/conceptual_mechanism_analysis/workload_dependent_parallelization.py`|Default inputs.|
 |Table S5|`src/analysis/conceptual_mechanism_analysis/resolution_storage_performance.py`|Default inputs.|
 |Fig. S8|`src/sae/main.py`|Output of the joint optimization process; reproducibility parameters in [running_optimization_processes.md](running_optimization_processes.md).|
