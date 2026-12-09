@@ -449,7 +449,7 @@ The outputs of the pipeline executions, from which objective values are extracte
 
 |Nr. inference steps|Res|Scheduler|Generated images|Gen. vCPUs|Gen. GPU type|Gen. instance|Eval. vCPUs|Eval. GPU type|Eval. instance|Compute units|Storage|$\mu \pm \sigma$ Accuracy|$\mu \pm \sigma$ Runtime|$\mu \pm \sigma$ Cost|Accuracy (1)|Runtime (1)|Cost (1)|Accuracy (2)|Runtime (2)|Cost (2)|Accuracy (3)|Runtime (3)|Cost (3)
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-25|512|Euler|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.357 ± 0.039|1504.022 ± 52.252|1.381 ± 0.022|0.326|1486.00|1.381|0.400|1562.90|1.403|0.344|1463.17|1.359
+25|512|Euler|100|16|1|g5.4xlarge|32|0|g4dn.8xlarge|2|EFS bursting|0.357 ± 0.039|1505.243 ± 51.659|1.382 ± 0.022|0.326|1489.66|1.383|0.400|1562.90|1.403|0.344|1463.17|1.359
 
 ## 6. Reproducibility
 
