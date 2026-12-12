@@ -535,7 +535,7 @@ The images used in the experiments were originally hosted in the IU account and 
 | setup-1.1 | sha256:afdbd10127d2e81ad9c664d9cdbdea3848e2d381f7937d19df0f49a01a334ff2 | 2026-07-11 | E1 E2 E3 R2 |
 | setup-3.1 | sha256:df8186d0856ffe01c95295a34654fb35d2011aa49afb1c8a2026912f32723b0b | 2026-07-04 | Validation repetitions |
 | 2026.07.01.2 | sha256:ffe355c434affc4309a1dc441368f9fecbfe2a5d6ddd95345b49744498f95570 | 2026-07-01 | Validation repetitions |
-| 2026.06.27.2 | 3f140b60eeb2c09eb611db7f9b73f22fcf3cf6add3ad78517cfb649e715686e0 | 2026-07-04 | Validation repetitions |
+| 2026.06.27.2 | sha256:3f140b60eeb2c09eb611db7f9b73f22fcf3cf6add3ad78517cfb649e715686e0 | 2026-07-04 | Validation repetitions |
 | 2026.05.16.2 | sha256:aba447a07a3965a1a24eebdae67ccdde51f3ba94a8ba09ce13ce1c1dc6623c01 | 2026-05-16 | B1 B2 R2 Practitioner baseline |
 
 Evaluator images of the preliminary analysis are no more available. The preliminary analysis only informed the search-space revision and does not enter any reported comparison.
@@ -563,11 +563,11 @@ Generator image
 | :---- | ----: | ----: | ----: | ----: | ----: | ----: | ----: |
 | 2026.09.01 | 3 | | | | | | |
 | setup-3.1 | | | 6 | | | | |
-| setup-1.1 | | | 13 | | 6 | 4 | 1 |
-| 2026.07.01.1 | 2 | 4 | 31 | 1 | | | |
-| 2026.06.27.2 | 2 | 4 | 26 | 1 | | | |
-| 2026.05.14.4 | 29 | 33 | 101 | 1 | | | |
-| **Total** | 36 | 41 | 177 | 3 | 6 | 4 | 1 |
+| setup-1.1 | | | 13 | | 6 | 4 | 4 |
+| 2026.07.01.1 | 2 | 4 | 21 | 1 | | | |
+| 2026.06.27.2 | 2 | 4 | 14 | 1 | | | |
+| 2026.05.14.4 | 29 | 33 | 81 | 1 | | | |
+| **Total** | 36 | 41 | 135 | 3 | 6 | 4 | 4 |
 
 Evaluator image
 
@@ -575,11 +575,11 @@ Evaluator image
 | :---- | ----: | ----: | ----: | ----: | ----: | ----: | ----: |
 | 2026.09.01 | 3 | | | | | | |
 | setup-3.1 | | | 6 | | | | |
-| setup-1.1 | | | 13 | | 6 | 4 | 1 |
-| 2026.07.01.2 | 2 | 4 | 31 | 1 | | | |
-| 2026.06.27.2 | 2 | 4 | 26 | 1 | | | |
-| 2026.05.16.2 | 29 | 33 | 101 | 1 | | | |
-| **Total** | 36 | 41 | 177 | 3 | 6 | 4 | 1 |
+| setup-1.1 | | | 13 | | 6 | 4 | 4 |
+| 2026.07.01.2 | 2 | 4 | 21 | 1 | | | |
+| 2026.06.27.2 | 2 | 4 | 14 | 1 | | | |
+| 2026.05.16.2 | 29 | 33 | 81 | 1 | | | |
+| **Total** | 36 | 41 | 135 | 3 | 6 | 4 | 4 |
 
 Generator and evaluator code differ between the builds only by refactoring (classes parametrised, renaming). Training, testing, seeds and prompts are unchanged.
 

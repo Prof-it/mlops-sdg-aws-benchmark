@@ -1,0 +1,21 @@
+num_inference_steps,resolution,scheduler_ix,scheduler,num_generated_images,generator_vcpus,generator_gpu_type,generator_instance,evaluator_vcpus,evaluator_gpu_type,evaluator_instance,compute_units,storage_ix,storage_type,accuracy_2,runtime_2,cost_2,accuracy_3,runtime_3,cost_3
+10,512,1,DDIM,50,4,3,g6e.xlarge,16,3,g6e.4xlarge,4,3,EFS bursting,0.339,793.180,1.299,0.217,797.940,1.303
+10,640,2,DPM,75,16,3,g6e.4xlarge,16,3,g6e.4xlarge,1,1,EBS gp3,0.424,1070.290,1.211,0.291,1071.550,1.212
+4,512,3,UNIPC,50,4,1,g5.xlarge,16,0,g4dn.4xlarge,1,1,EBS gp3,0.354,986.890,0.390,0.258,882.140,0.374
+25,512,0,Euler,100,8,1,g5.2xlarge,4,2,g6.xlarge,2,3,EFS bursting,0.413,1353.910,0.731,0.312,1302.140,0.733
+10,512,2,DPM,50,8,0,g4dn.2xlarge,4,2,g6.xlarge,1,2,EBS io2,0.378,1060.580,0.635,0.309,1046.220,0.627
+10,640,2,DPM,75,4,0,g4dn.xlarge,8,0,g4dn.2xlarge,1,1,EBS gp3,0.336,2119.810,0.461,0.315,2052.360,0.458
+10,640,2,DPM,50,4,3,g6e.xlarge,16,0,g4dn.4xlarge,1,1,EBS gp3,0.351,964.930,0.552,0.295,985.210,0.565
+10,512,2,DPM,75,4,0,g4dn.xlarge,8,0,g4dn.2xlarge,1,1,EBS gp3,0.398,1520.850,0.347,0.291,1486.170,0.341
+10,512,2,DPM,50,4,0,g4dn.xlarge,4,0,g4dn.xlarge,1,1,EBS gp3,0.378,1265.100,0.238,0.298,1130.250,0.224
+10,640,2,DPM,75,8,0,g4dn.2xlarge,8,0,g4dn.2xlarge,3,3,EFS bursting,0.336,1411.270,0.718,0.315,1418.490,0.707
+10,512,2,DPM,75,4,3,g6e.xlarge,16,0,g4dn.4xlarge,1,1,EBS gp3,0.424,1054.970,0.594,0.320,1373.040,0.605
+10,640,2,DPM,100,4,3,g6e.xlarge,8,0,g4dn.2xlarge,1,1,EBS gp3,0.424,1570.790,0.661,0.317,1613.450,0.674
+10,640,2,DPM,75,8,0,g4dn.2xlarge,8,0,g4dn.2xlarge,1,1,EBS gp3,0.336,1970.080,0.540,0.315,1991.770,0.546
+10,512,2,DPM,75,4,3,g6e.xlarge,8,0,g4dn.2xlarge,1,1,EBS gp3,0.424,1137.690,0.498,0.320,1083.780,0.501
+10,512,2,DPM,75,8,2,g6.2xlarge,8,0,g4dn.2xlarge,1,1,EBS gp3,0.392,1189.45,0.385,0.309,1193.070,0.387
+10,512,2,DPM,75,8,2,g6.2xlarge,16,3,g6e.4xlarge,4,3,EFS bursting,0.383,913.810,1.099,0.261,909.630,1.092
+10,512,0,Euler,100,8,1,g5.2xlarge,4,3,g6e.xlarge,4,3,EFS bursting,0.438,1086.260,1.160,0.335,1143.280,1.109
+10,512,2,DPM,75,8,2,g6.2xlarge,8,3,g6e.2xlarge,4,3,EFS bursting,0.383,973.640,0.990,0.261,955.920,0.960
+10,512,0,Euler,75,16,2,g6.4xlarge,16,3,g6e.4xlarge,4,3,EFS bursting,0.387,935.500,1.327,0.301,959.860,1.233
+10,512,0,Euler,100,8,1,g5.2xlarge,4,2,g6.xlarge,4,3,EFS bursting,0.426,1100.380,0.852,0.334,1093.250,0.912
