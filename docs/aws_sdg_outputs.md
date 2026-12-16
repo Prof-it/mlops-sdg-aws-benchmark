@@ -1,6 +1,6 @@
 # Experimental Results: Joint Optimization of Synthetic Data Generation and AWS Configuration
 
-All reported data can be verified in the JSON evaluation and runtime metric files located in the indicated folders. These files serve as evidence of the execution, as they are generated directly by the pipeline utility functions responsible for tracking the optimization objectives. Differences may be observed in the reported runtime values because delays caused by the temporary unavailability of on-demand instances (reported in the corresponding table columns, e.g., Instance Waiting Time) have been subtracted. This adjustment prevents infrastructure-related delays from biasing the results and the Random Forest model's ability to learn meaningful relationships between compute instances and the optimization objectives.
+All reported data can be verified in the JSON evaluation and runtime metric files located in the indicated folders. These files serve as evidence of the execution, as they are generated directly by the pipeline utility functions responsible for tracking the optimization objectives. Differences may be observed in the reported runtime values because delays caused by the temporary unavailability of on-demand instances (reported in the corresponding table columns, e.g., Instance Waiting Time) have been subtracted. This adjustment prevents infrastructure-related delays from biasing the results and from impairing the Random Forest model's ability to learn meaningful relationships between compute instances and the optimization objectives.
 
 The current optimizer supports automatic AWS measurement through [AwsSdgCloudRunner](../src/sae/cloud_runner/aws_sdg_cloud_runner.py), controlled by `AUTOMATIC_MEASUREMENT` in [src/sae/parameters.py](../src/sae/parameters.py). **Set `AUTOMATIC_MEASUREMENT = False` to reproduce the experiments reported in the paper**, retaining the recorded measurements and adjustments described here. The historical results below are not replaced by new automatic executions.
 
@@ -34,7 +34,7 @@ Samples were collected using LHS, for the initial iteration of data collection, 
 - Feasible samples: 45
 - Measured samples: 31
 
-Nr. inference steps|Res|Scheduler|Generated images|Generator instance|Evaluator instance|Pricing|Compute units|Storge|Feasible|Accuracy|Runtime|Cost|FID|Accuracy (validation set)|Runtime (m)|Storage cost|Root volume cost|Gen. runtime|Eval. runtime|Dataset size (GB)
+Nr. inference steps|Res|Scheduler|Generated images|Generator instance|Evaluator instance|Pricing|Compute units|Storage|Feasible|Accuracy|Runtime|Cost|FID|Accuracy (validation set)|Runtime (m)|Storage cost|Root volume cost|Gen. runtime|Eval. runtime|Dataset size (GB)
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 100|640|Euler|500|g4dn.4xlarge|g4dn.12xlarge|On-Demand|2|EFS bursting|TRUE|0.324|10857.08|9.98|66.30|0.429|180.95|0.033|0.022|9,152.54|1717.37|0.29
 25|640|DDIM|200|g4dn.xlarge|g5.xlarge|On-Demand|4|EFS bursting|TRUE|0.274|1557.16|0.90|84.50|0.389|25.95|0.014|0.004|850.13|659.72|0.12
@@ -294,7 +294,7 @@ The outputs of the pipeline executions, from which objective values are extracte
 10|512|Euler|100|8|1|g5.2xlarge|4|2|g6.xlarge|4|EFS bursting|0.386 ± 0.047|1103.083 ± 11.427|0.875 ± 0.033|0.399|1115.62|0.86|0.426|1100.380|0.852|0.334|1093.250|0.912||||0.943
 
 ## 2.4. Reproducibility issues
-Since the optimization process was developed, fixed, corrected, and adapted while optimization was already underway, minor errors occurred during measurement collection and optimization submission, which undermined the "clean" reproducibility of the joint optimization run with the current source code version. In particular, these problems arose from the implementation of the elimination of duplicate candidates - in order to avoid increasing the number of function evaluations with duplicate measurements - carried out during the process. However, once the error was discovered through the reproducibility tests, it was no longer possible to repeat the process perfectly because the available budget had been exhausted.
+Because the optimization process was developed, fixed, corrected, and adapted while the optimization was already underway, minor errors occurred during measurement collection and optimization submission, which undermined the "clean" reproducibility of the joint optimization run with the current source code version. In particular, these problems arose from the implementation of the elimination of duplicate candidates - in order to avoid increasing the number of function evaluations with duplicate measurements - carried out during the process. However, once the error was discovered through the reproducibility tests, it was no longer possible to repeat the process perfectly because the available budget had been exhausted.
 
 The following instructions should be followed to ensure the reproducibility of the joint optimization process corresponding to the results reported above:
 
@@ -443,7 +443,7 @@ The outputs of the pipeline executions, from which objective values are extracte
 25|512|Euler|100|8|1|g5.2xlarge|4|2|g6.xlarge|4|EFS bursting|0.378 ± 0.057|1172.073 ± 23.733|1.026 ± 0.037|0.408|1196.030|1.001|0.413|1171.620|1.068|0.312|1148.570|1.008||180|
 
 ## 5. Practitioner baseline
-The following table reports the average _accuracy_, _runtime_, and _cost_ of the Practitioner baseline over three executions using different generator seeds, COCO classes, and prompts, as described in _Comparative evaluation_" of the paper. The class-specific prompts are reported in Section "Additional results" of the Additional file 1.
+The following table reports the average _accuracy_, _runtime_, and _cost_ of the Practitioner baseline over three executions using different generator seeds, COCO classes, and prompts, as described in "_Comparative evaluation_" of the paper. The class-specific prompts are reported in Section "Additional results" of the Additional file 1.
 
 The outputs of the pipeline executions, from which objective values are extracted, are available in `/results/practitioner_baseline_aws`.
 
@@ -464,15 +464,14 @@ The following tables map each table and figure in the paper and in Additional fi
 |---|---|---|
 |Table 2|`src/analysis/set-level-metrics/hypervolume.py`<br>`src/analysis/set-level-metrics/epsilon_indicator.py`<br>`src/analysis/set-level-metrics/inverted_generational_distance.py`|Default inputs.|
 |Table 3|`src/analysis/set-level-metrics/hypervolume.py`|Pareto sets of Sections 2.3, 3.3, 4.3 and 5, using the SD-based lower and upper bound values.<br>Upper bound:<br>`--joint results/R2/upper_bound_pareto_front.csv`<br>`--cloud results/B2/upper_bound_pareto_front.csv`<br>`--model results/B1/upper_bound_pareto_front.csv`<br>`--practitioner results/practitioner_baseline_aws/efs-based/upper_bound_pareto_front.csv`<br>Lower bound:<br>`--joint results/R2/lower_bound_pareto_front.csv`<br>`--cloud results/B2/lower_bound_pareto_front.csv`<br>`--model results/B1/lower_bound_pareto_front.csv`<br>`--practitioner results/practitioner_baseline_aws/efs-based/lower_bound_pareto_front.csv`|
-|Table 4|`src/analysis/executions_mapping/runtime_cost_sensitivity_analysis.py`|Joint: Default inputs.<br>Cloud-only: `--input results/B2/pareto_front_runtime_cost_variation.csv`<br>Model-only`--input results/B2/pareto_front_runtime_cost_variation.csv`<br>Practitioner baseline: `--input results/practitioner_baseline_aws/efs-based/pareto_front_runtime_cost_variation.csv`|
+|Table 4|`src/analysis/executions_mapping/runtime_cost_sensitivity_analysis.py`|Joint: Default inputs.<br>Cloud-only: `--input results/B2/pareto_front_runtime_cost_variation.csv`<br>Model-only: `--input results/B2/pareto_front_runtime_cost_variation.csv`<br>Practitioner baseline: `--input results/practitioner_baseline_aws/efs-based/pareto_front_runtime_cost_variation.csv`|
 |Table 5|`src/analysis/set-level-metrics/hypervolume.py`|`--worst-accuracy 0.319`<br>`--worst-runtime 2276`<br>`--worst-cost 1.5`|
 |Table 6|`src/analysis/executions_mapping/practitioner_baseline_comparison.py`|Default inputs.
 |Figure 2|`src/analysis/pareto_front_plot.py`|Pareto set of Section 2.3 using the first-run values:<br>`--csv-path results/R2/first_run_pareto_front.csv`|
 |Figure 3|`src/sae/main.py`|Output of the optimization process; reproducibility parameters in [running_optimization_processes.md](running_optimization_processes.md).|
 |Table 7|`src/analysis/surrogate_model/evaluate_random_forest_surrogate.py`|Initial LHS: default inputs.<br>All cloud-evaluated candidates:<br>`--csv-path src/analysis/surrogate_model/joint_optimization_data.csv`|
 |Table 8|`src/analysis/surrogate_model/evaluate_random_forest_surrogate.py`|Joint: `--csv-path src/analysis/surrogate_model/joint_optimization_data.csv`<br>Model-only: `--csv-path src/analysis/surrogate_model/model_only_optimization_data.csv`<br>Cloud-only: `--csv-path src/analysis/surrogate_model/cloud_only_optimization_data.csv`|
-|Table 9|—|No script. The configurations are selected from the validated Pareto sets of Sections 2.3, 3.3 and 4.3, based on accuracy, cost, and runtime bounded requirements thresholds, with average values
-across the three repeated executions.|
+|Table 9|—|No script. The configurations are selected from the validated Pareto sets of Sections 2.3, 3.3 and 4.3, based on accuracy, cost, and runtime requirement thresholds, with average values across the three repeated executions.|
 |Table 10|`src/analysis/executions_mapping/generator-evaluator-gpu-pair-analysis.py`|Default inputs.|
 |Table 11|`src/analysis/executions_mapping/repeated_configuration_sensisivity.py`|Sampled: Default input.<br>Practitioner baseline: `--results-dir results/practitioner_baseline_aws/efs-based/e3-repeats`
 |Table 12|`src/analysis/executions_mapping/accuracy_sensitivity_analysis.py`|Default inputs.|
@@ -538,7 +537,7 @@ The images used in the experiments were originally hosted in the IU account and 
 | 2026.06.27.2 | sha256:3f140b60eeb2c09eb611db7f9b73f22fcf3cf6add3ad78517cfb649e715686e0 | 2026-07-04 | Validation repetitions |
 | 2026.05.16.2 | sha256:aba447a07a3965a1a24eebdae67ccdde51f3ba94a8ba09ce13ce1c1dc6623c01 | 2026-05-16 | B1 B2 R2 Practitioner baseline |
 
-Evaluator images of the preliminary analysis are no more available. The preliminary analysis only informed the search-space revision and does not enter any reported comparison.
+Evaluator images of the preliminary analysis are no longer available. The preliminary analysis only informed the search-space revision and does not enter any reported comparison.
 
 **synthetic-dataset-generator**
 
@@ -551,7 +550,7 @@ Evaluator images of the preliminary analysis are no more available. The prelimin
 | 2026.07.01.1    | sha256:20bfa350d5a2fc94464605f2918ea46b375e54bd2e7a97069adba9a64eab6abf | 2026-07-01 | Validation repetitions |
 | 2026.05.14.4   | sha256:e2aa9c0e16f3bda2eb28c205328b03e40660142006623a46525a264f78d3729e | 2026-05-14 | B1 B2 R2 Practitioner baseline |
 
-Generator images of the preliminary analysis are no more available.
+Generator images of the preliminary analysis are no longer available.
 
 **Executions per image version and experiment**
 
@@ -585,11 +584,11 @@ Generator and evaluator code differ between the builds only by refactoring (clas
 
 **Evaluator library versions**
 
-| Image tag | numpy | torch | torch-fidelity | ultralytics |
-| ----- | ----- | ----- | ----- | ----- |
-| 2026.09.01 | 1.26.2 | 2.1.2 | 0.4.0 | 8.4.26 |
-| 2026.07.01.2 | 1.26.2 | 2.1.2 | 0.4.0 | 8.4.26 |
-| 2026.06.27.2 | 1.26.2 | 2.1.2 | 0.4.0 | 8.4.26 |
-| 2026.06.27.1 | 1.26.2 | 2.1.2 | 0.4.0 | 8.4.26 |
-| setup-1.1 | 1.26.2 | 2.1.2 | 0.4.0 | 8.4.26 |
-| 2026.05.16.2 | 1.26.2 | 2.1.2 | 0.4.0 | 8.4.26 |
+| Image tag    | numpy  | torch | torch-fidelity | ultralytics |
+| ------------ | ------ | ----- | -------------- | ----------- |
+| 2026.09.01   | 1.26.2 | 2.1.2 | 0.4.0          | 8.4.26      |
+| 2026.07.01.2 | 1.26.2 | 2.1.2 | 0.4.0          | 8.4.26      |
+| 2026.06.27.2 | 1.26.2 | 2.1.2 | 0.4.0          | 8.4.26      |
+| 2026.06.27.1 | 1.26.2 | 2.1.2 | 0.4.0          | 8.4.26      |
+| setup-1.1    | 1.26.2 | 2.1.2 | 0.4.0          | 8.4.26      |
+| 2026.05.16.2 | 1.26.2 | 2.1.2 | 0.4.0          | 8.4.26      |
