@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software or data, please cite the article below."
+title: "mlops-sdg-aws-benchmark"
+authors:
+  - family-names: Salvucci
+    given-names: Michele
+  - family-names: Lu
+    given-names: Tianxiang
+    orcid: "https://orcid.org/0009-0006-4462-1636"
+license: MIT
+repository-code: "https://github.com/Prof-it/mlops-sdg-aws-benchmark"
+preferred-citation:
+  type: article
+  authors:
+    - family-names: Salvucci
+      given-names: Michele
+    - family-names: Lu
+      given-names: Tianxiang
+      orcid: "https://orcid.org/0009-0006-4462-1636"
+  title: "Surrogate-Assisted Multi-Objective Co-Optimization of Diffusion-Based Synthetic Data Generation and Cloud Configurations"
+  year: 2026
+  notes: "Manuscript prepared for submission to Journal of Cloud Computing"

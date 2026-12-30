@@ -1,4 +1,17 @@
-# SAE-based optimization of model and cloud parameters for Synthetic Dataset Generation
+# Co-Optimization of Diffusion-Based Synthetic Data Generation and Cloud Configurations
+
+This repository contains the research artifact for the article
+
+> M. Salvucci and T. Lu, "Surrogate-Assisted Multi-Objective Co-Optimization of Diffusion-Based Synthetic Data Generation and Cloud Configurations", prepared for submission to *Journal of Cloud Computing* (Springer Nature), 2026.
+
+- **Status:** manuscript prepared for submission; a preprint will follow on arXiv.
+- **Version used in the article:** commit [`63096f7`](https://github.com/Prof-it/mlops-sdg-aws-benchmark/tree/63096f7deeb57cbd25b6577eafba3a5b26f89b23). Later commits may change documentation or code; use this commit to reproduce the reported results.
+- **Reproducing the paper:** every table and figure in the article and its supplementary material is mapped to its script and inputs in [`docs/aws_sdg_outputs.md`](docs/aws_sdg_outputs.md) (Section 6).
+- **Contact:** Prof. Dr. Tianxiang Lu (corresponding author), tianxiang.lu@iu.org
+
+If you use this code or data, please cite the article (see [How to cite](#how-to-cite)).
+
+## About the framework
 
 This repository implements a surrogate-assisted evolutionary optimization framework for jointly tuning a synthetic-data-generation (SDG) pipeline and the cloud infrastructure used to run it. The project searches for configurations that balance three competing objectives: predictive accuracy, runtime, and deployment cost.
 
@@ -217,6 +230,19 @@ See the [synthetic dataset documentation](/docs/synthetic_dataset_images.md) for
 COCO annotations are licensed under Creative Commons Attribution 4.0. Copyright in the original images remains with the respective Flickr contributors. Users downloading and using the dataset are responsible for complying with the applicable COCO Terms of Use and image licences.
 
 The repository's MIT License does not apply to the downloaded COCO images or annotations.
+
+## How to cite
+
+```bibtex
+@misc{salvucci2026cooptimization,
+  author = {Salvucci, Michele and Lu, Tianxiang},
+  title  = {Surrogate-Assisted Multi-Objective Co-Optimization of Diffusion-Based Synthetic Data Generation and Cloud Configurations},
+  year   = {2026},
+  note   = {Manuscript prepared for submission to Journal of Cloud Computing. Code: https://github.com/Prof-it/mlops-sdg-aws-benchmark}
+}
+```
+
+The entry will be updated with the arXiv identifier and, after publication, the DOI.
 
 ## References
 COCO (n.d.). Terms of Use. https://cocodataset.org/#termsofuse
